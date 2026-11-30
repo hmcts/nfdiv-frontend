@@ -21,14 +21,13 @@ const addLanguageQueryParam = (path: string, language?: string): string => {
 
 const stripLanguageQueryParam = (req: AppRequest, res: Response, path: string): PageLink => {
   return new URL(getServiceUrl(req, res, path)).pathname as PageLink;
-}
+};
 
 export const destroySessionAndRedirectToSignOutPage = async (
   req: AppRequest,
   res: Response,
   redirectPath: PageLink = SAVE_AND_SIGN_OUT
 ): Promise<void> => {
-
   const postLogoutRedirectPath = addLanguageQueryParam(SAVE_AND_SIGN_OUT, req.session.lang);
   let setCookie = false;
 
