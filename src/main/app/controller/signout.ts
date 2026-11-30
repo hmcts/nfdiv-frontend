@@ -8,19 +8,16 @@ import { AppRequest } from './AppRequest';
 import { getServiceUrl } from './url';
 
 const SIGN_OUT_REDIRECT_COOKIE = 'nfdiv-signout-target';
+const SIGN_OUT_REDIRECT_LANG_COOKIE = 'nfdiv-signout-lang';
 const SIGN_OUT_REDIRECT_COOKIE_MAX_AGE_MS = 5 * 60 * 1000;
 
-const addLanguageQueryParam = (path: string, language?: string): string => {
+const getLanguageQueryParam = (path: string, language?: string): string | undefined => {
   if (!language) {
-    return path;
+    return undefined;
   }
 
   const separator = path.includes('?') ? '&' : '?';
-  return `${path}${separator}lng=${encodeURIComponent(language)}`;
-};
-
-const stripLanguageQueryParam = (req: AppRequest, res: Response, path: string): PageLink => {
-  return new URL(getServiceUrl(req, res, path)).pathname as PageLink;
+  return `${separator}lng=${encodeURIComponent(language)}`;
 };
 
 export const destroySessionAndRedirectToSignOutPage = async (
@@ -28,24 +25,27 @@ export const destroySessionAndRedirectToSignOutPage = async (
   res: Response,
   redirectPath: PageLink = SAVE_AND_SIGN_OUT
 ): Promise<void> => {
-  const postLogoutRedirectPath = addLanguageQueryParam(SAVE_AND_SIGN_OUT, req.session.lang);
-  let setCookie = false;
+  const lang = getLanguageQueryParam(redirectPath, req.session.lang);
+  let setCookie = redirectPath !== SAVE_AND_SIGN_OUT && SIGNOUT_PAGE_URLS.has(redirectPath);
 
-  if (redirectPath !== SAVE_AND_SIGN_OUT && SIGNOUT_PAGE_URLS.has(redirectPath)) {
-    redirectPath = addLanguageQueryParam(redirectPath, req.session.lang) as PageLink;
-    setCookie = true;
-  } else if (postLogoutRedirectPath !== SAVE_AND_SIGN_OUT) {
-    redirectPath = postLogoutRedirectPath as PageLink;
+  if (lang && !setCookie) {
+    redirectPath = SAVE_AND_SIGN_OUT;
     setCookie = true;
   }
 
   if (setCookie) {
-    res.cookie(SIGN_OUT_REDIRECT_COOKIE, redirectPath, {
+    const cookieParams = {
       httpOnly: true,
       maxAge: SIGN_OUT_REDIRECT_COOKIE_MAX_AGE_MS,
-      sameSite: 'lax',
+      sameSite: 'lax' as 'lax',
       secure: !req.app.locals.developmentMode,
-    });
+    };
+
+    res.cookie(SIGN_OUT_REDIRECT_COOKIE, redirectPath, cookieParams);
+
+    if (lang) {
+      res.cookie(SIGN_OUT_REDIRECT_LANG_COOKIE, lang, cookieParams);
+    }
   }
 
   const postLogoutRedirectUri = getServiceUrl(req, res, SAVE_AND_SIGN_OUT);
@@ -72,10 +72,12 @@ export const destroySessionAndRedirectToSignOutPage = async (
 
 export const getPostLogoutRedirectPath = (req: AppRequest, res: Response): PageLink | undefined => {
   const redirectPath = req.cookies[SIGN_OUT_REDIRECT_COOKIE] as PageLink | undefined;
+  const lang = req.cookies[SIGN_OUT_REDIRECT_LANG_COOKIE] as string | '';
   res.clearCookie(SIGN_OUT_REDIRECT_COOKIE);
+  res.clearCookie(SIGN_OUT_REDIRECT_LANG_COOKIE);
 
-  if (redirectPath && SIGNOUT_PAGE_URLS.has(stripLanguageQueryParam(req, res, redirectPath))) {
-    return redirectPath;
+  if (redirectPath && SIGNOUT_PAGE_URLS.has(redirectPath)) {
+    return (redirectPath + lang) as PageLink;
   }
 
   return undefined;
