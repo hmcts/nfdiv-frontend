@@ -7,7 +7,7 @@ import { getEndIdamSessionUrl } from '../auth/user/oidc';
 import { AppRequest } from './AppRequest';
 import { getServiceUrl } from './url';
 
-export const SIGN_OUT_REDIRECT_COOKIE = 'nfdiv-signout-target';
+export const SIGN_OUT_REDIRECT_TARGET_COOKIE = 'nfdiv-signout-target';
 export const SIGN_OUT_REDIRECT_LANG_COOKIE = 'nfdiv-signout-lang';
 export const SIGN_OUT_REDIRECT_COOKIE_MAX_AGE_MS = 5 * 60 * 1000;
 
@@ -41,7 +41,7 @@ export const destroySessionAndRedirectToSignOutPage = async (
       secure: !req.app.locals.developmentMode,
     };
 
-    res.cookie(SIGN_OUT_REDIRECT_COOKIE, redirectPath, cookieParams);
+    res.cookie(SIGN_OUT_REDIRECT_TARGET_COOKIE, redirectPath, cookieParams);
 
     if (lang) {
       res.cookie(SIGN_OUT_REDIRECT_LANG_COOKIE, lang, cookieParams);
@@ -71,9 +71,9 @@ export const destroySessionAndRedirectToSignOutPage = async (
 };
 
 export const getPostLogoutRedirectPath = (req: AppRequest, res: Response): PageLink | undefined => {
-  const redirectPath = req.cookies[SIGN_OUT_REDIRECT_COOKIE] as PageLink | undefined;
+  const redirectPath = req.cookies[SIGN_OUT_REDIRECT_TARGET_COOKIE] as PageLink | undefined;
   const lang = req.cookies[SIGN_OUT_REDIRECT_LANG_COOKIE] as string | '';
-  res.clearCookie(SIGN_OUT_REDIRECT_COOKIE);
+  res.clearCookie(SIGN_OUT_REDIRECT_TARGET_COOKIE);
   res.clearCookie(SIGN_OUT_REDIRECT_LANG_COOKIE);
 
   if (redirectPath && SIGNOUT_PAGE_URLS.has(redirectPath)) {
