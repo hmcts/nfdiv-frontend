@@ -7,9 +7,9 @@ import { getEndIdamSessionUrl } from '../auth/user/oidc';
 import { AppRequest } from './AppRequest';
 import { getServiceUrl } from './url';
 
-const SIGN_OUT_REDIRECT_COOKIE = 'nfdiv-signout-target';
-const SIGN_OUT_REDIRECT_LANG_COOKIE = 'nfdiv-signout-lang';
-const SIGN_OUT_REDIRECT_COOKIE_MAX_AGE_MS = 5 * 60 * 1000;
+export const SIGN_OUT_REDIRECT_COOKIE = 'nfdiv-signout-target';
+export const SIGN_OUT_REDIRECT_LANG_COOKIE = 'nfdiv-signout-lang';
+export const SIGN_OUT_REDIRECT_COOKIE_MAX_AGE_MS = 5 * 60 * 1000;
 
 const getLanguageQueryParam = (path: string, language?: string): string | undefined => {
   if (!language) {
