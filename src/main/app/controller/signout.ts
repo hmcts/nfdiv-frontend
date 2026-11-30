@@ -72,7 +72,7 @@ export const destroySessionAndRedirectToSignOutPage = async (
 
 export const getPostLogoutRedirectPath = (req: AppRequest, res: Response): PageLink | undefined => {
   const redirectPath = req.cookies[SIGN_OUT_REDIRECT_TARGET_COOKIE] as PageLink | undefined;
-  const lang = req.cookies[SIGN_OUT_REDIRECT_LANG_COOKIE] as string | '';
+  const lang = (req.cookies[SIGN_OUT_REDIRECT_LANG_COOKIE] as string | undefined) ?? '';
   res.clearCookie(SIGN_OUT_REDIRECT_TARGET_COOKIE);
   res.clearCookie(SIGN_OUT_REDIRECT_LANG_COOKIE);
 
