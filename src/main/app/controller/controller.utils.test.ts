@@ -11,10 +11,10 @@ import { DivorceOrDissolution, State, YesOrNo } from '../case/definition';
 
 import { needsToExplainDelay } from './controller.utils';
 import {
-  destroySessionAndRedirectToSignOutPage,
-  getPostLogoutRedirectPath,
   SIGN_OUT_REDIRECT_LANG_COOKIE,
   SIGN_OUT_REDIRECT_TARGET_COOKIE,
+  destroySessionAndRedirectToSignOutPage,
+  getPostLogoutRedirectPath,
 } from './signout';
 
 describe('Controller utils', () => {

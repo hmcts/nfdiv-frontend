@@ -26,6 +26,7 @@ import { isPhoneNoValid } from '../form/validation';
 
 import { PostController } from './PostController';
 import { SIGN_OUT_REDIRECT_LANG_COOKIE, SIGN_OUT_REDIRECT_TARGET_COOKIE } from './signout';
+
 import Mock = jest.Mock;
 
 set(config, 'services.idam.systemPassword', 'DUMMY_VALUE_REPLACE');

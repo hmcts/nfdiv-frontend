@@ -37,7 +37,7 @@ export const destroySessionAndRedirectToSignOutPage = async (
     const cookieParams = {
       httpOnly: true,
       maxAge: SIGN_OUT_REDIRECT_COOKIE_MAX_AGE_MS,
-      sameSite: 'lax' as 'lax',
+      sameSite: 'lax' as const,
       secure: !req.app.locals.developmentMode,
     };
 
