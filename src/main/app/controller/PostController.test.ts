@@ -25,7 +25,7 @@ import { FormContent } from '../form/Form';
 import { isPhoneNoValid } from '../form/validation';
 
 import { PostController } from './PostController';
-
+import { SIGN_OUT_REDIRECT_LANG_COOKIE, SIGN_OUT_REDIRECT_TARGET_COOKIE } from './signout';
 import Mock = jest.Mock;
 
 set(config, 'services.idam.systemPassword', 'DUMMY_VALUE_REPLACE');
@@ -33,7 +33,7 @@ set(config, 'services.idam.systemPassword', 'DUMMY_VALUE_REPLACE');
 const getNextStepUrlMock = jest.spyOn(steps, 'getNextStepUrl');
 
 describe('PostController', () => {
-  const saveAndSignOutRedirect = getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}?lng=en`, 'test-id-token');
+  const saveAndSignOutRedirect = getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}`, 'test-id-token');
 
   afterEach(() => {
     getNextStepUrlMock.mockClear();
@@ -238,8 +238,13 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', { gender: 'female' }, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       DRAFT_SAVE_AND_SIGN_OUT,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      '?lng=en',
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
@@ -257,8 +262,13 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', { gender: 'female' }, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      '?lng=en',
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
@@ -308,8 +318,13 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', {}, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       DRAFT_SAVE_AND_SIGN_OUT,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      '?lng=en',
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
@@ -337,8 +352,13 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', {}, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      '?lng=en',
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
@@ -384,8 +404,13 @@ describe('PostController', () => {
     );
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       DRAFT_SAVE_AND_SIGN_OUT,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      '?lng=en',
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
@@ -412,8 +437,13 @@ describe('PostController', () => {
     );
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      '?lng=en',
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
