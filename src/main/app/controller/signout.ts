@@ -24,7 +24,18 @@ export const destroySessionAndRedirectToSignOutPage = async (
   res: Response,
   redirectPath: PageLink = SAVE_AND_SIGN_OUT
 ): Promise<void> => {
+
+  const postLogoutRedirectPath = addLanguageQueryParam(SAVE_AND_SIGN_OUT, req.session.lang);
+  let setCookie = false;
+
   if (redirectPath !== SAVE_AND_SIGN_OUT && SIGNOUT_PAGE_URLS.has(redirectPath)) {
+    setCookie = true;
+  } else if (postLogoutRedirectPath !== SAVE_AND_SIGN_OUT) {
+    redirectPath = postLogoutRedirectPath as PageLink;
+    setCookie = true;
+  }
+
+  if (setCookie) {
     res.cookie(SIGN_OUT_REDIRECT_COOKIE, redirectPath, {
       httpOnly: true,
       maxAge: SIGN_OUT_REDIRECT_COOKIE_MAX_AGE_MS,
@@ -33,8 +44,7 @@ export const destroySessionAndRedirectToSignOutPage = async (
     });
   }
 
-  const postLogoutRedirectPath = addLanguageQueryParam(SAVE_AND_SIGN_OUT, req.session.lang);
-  const postLogoutRedirectUri = getServiceUrl(req, res, postLogoutRedirectPath);
+  const postLogoutRedirectUri = getServiceUrl(req, res, SAVE_AND_SIGN_OUT);
   const idToken = req.session.user?.idToken;
 
   return new Promise((resolve, reject) => {
