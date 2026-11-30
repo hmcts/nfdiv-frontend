@@ -19,6 +19,10 @@ const addLanguageQueryParam = (path: string, language?: string): string => {
   return `${path}${separator}lng=${encodeURIComponent(language)}`;
 };
 
+const stripLanguageQueryParam = (req: AppRequest, res: Response, path: string): PageLink => {
+  return new URL(getServiceUrl(req, res, path)).pathname as PageLink;
+}
+
 export const destroySessionAndRedirectToSignOutPage = async (
   req: AppRequest,
   res: Response,
@@ -29,6 +33,7 @@ export const destroySessionAndRedirectToSignOutPage = async (
   let setCookie = false;
 
   if (redirectPath !== SAVE_AND_SIGN_OUT && SIGNOUT_PAGE_URLS.has(redirectPath)) {
+    redirectPath = addLanguageQueryParam(redirectPath, req.session.lang) as PageLink;
     setCookie = true;
   } else if (postLogoutRedirectPath !== SAVE_AND_SIGN_OUT) {
     redirectPath = postLogoutRedirectPath as PageLink;
@@ -70,7 +75,7 @@ export const getPostLogoutRedirectPath = (req: AppRequest, res: Response): PageL
   const redirectPath = req.cookies[SIGN_OUT_REDIRECT_COOKIE] as PageLink | undefined;
   res.clearCookie(SIGN_OUT_REDIRECT_COOKIE);
 
-  if (redirectPath && SIGNOUT_PAGE_URLS.has(redirectPath)) {
+  if (redirectPath && SIGNOUT_PAGE_URLS.has(stripLanguageQueryParam(req, res, redirectPath))) {
     return redirectPath;
   }
 
