@@ -1,5 +1,6 @@
 import { Response } from 'express';
 
+import { SupportedLanguages } from '../../modules/i18n';
 import { SIGNOUT_PAGE_URLS } from '../../steps/url-utils';
 import { PageLink, SAVE_AND_SIGN_OUT } from '../../steps/urls';
 import { getEndIdamSessionUrl } from '../auth/user/oidc';
@@ -16,20 +17,17 @@ export const destroySessionAndRedirectToSignOutPage = async (
   res: Response,
   target?: PageLink
 ): Promise<void> => {
-  const lang = req.session.lang;
-  const validTarget = !!target && target !== SAVE_AND_SIGN_OUT && SIGNOUT_PAGE_URLS.has(target);
+  const cookieParams = {
+    httpOnly: true,
+    maxAge: SIGN_OUT_REDIRECT_COOKIE_MAX_AGE_MS,
+    sameSite: 'lax' as const,
+    secure: !req.app.locals.developmentMode,
+  };
 
-  if (lang || validTarget) {
-    const cookieParams = {
-      httpOnly: true,
-      maxAge: SIGN_OUT_REDIRECT_COOKIE_MAX_AGE_MS,
-      sameSite: 'lax' as const,
-      secure: !req.app.locals.developmentMode,
-    };
+  res.cookie(SIGN_OUT_REDIRECT_LANG_COOKIE, req.session.lang || SupportedLanguages.En, cookieParams);
 
-    res.cookie(SIGN_OUT_REDIRECT_LANG_COOKIE, lang, cookieParams);
-
-    res.cookie(SIGN_OUT_REDIRECT_TARGET_COOKIE, validTarget ? target : SAVE_AND_SIGN_OUT, cookieParams);
+  if (!!target && target !== SAVE_AND_SIGN_OUT && SIGNOUT_PAGE_URLS.has(target)) {
+    res.cookie(SIGN_OUT_REDIRECT_TARGET_COOKIE, target, cookieParams);
   }
 
   const postLogoutRedirectUri = getServiceUrl(req, res, SAVE_AND_SIGN_OUT);
