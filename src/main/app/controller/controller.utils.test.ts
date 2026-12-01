@@ -88,7 +88,7 @@ describe('Controller utils', () => {
       );
     });
 
-    test('does not set cookie when callback path already requested and no lang property on req', () => {
+    test('Only set lang cookie when callback path already requested and no lang property on req', () => {
       const req = mockRequest();
       delete req.session.lang;
       const res = mockResponse();
@@ -96,7 +96,13 @@ describe('Controller utils', () => {
 
       destroySessionAndRedirectToSignOutPage(req, res, SAVE_AND_SIGN_OUT);
 
-      expect(res.cookie).not.toHaveBeenCalled();
+      expect(res.cookie).toHaveBeenCalledWith(
+        SIGN_OUT_REDIRECT_LANG_COOKIE,
+        SupportedLanguages.En,
+        expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+      );
+
+      expect(res.cookie).toHaveBeenCalledTimes(1);
     });
 
     test('uses Welsh language query param when session language is cy', () => {
