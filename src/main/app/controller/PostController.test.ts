@@ -5,6 +5,7 @@ import { set } from 'lodash';
 
 import { mockRequest } from '../../../test/unit/utils/mockRequest';
 import { mockResponse } from '../../../test/unit/utils/mockResponse';
+import { SupportedLanguages } from '../../modules/i18n';
 import * as steps from '../../steps';
 import {
   DRAFT_SAVE_AND_SIGN_OUT,
@@ -239,13 +240,13 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', { gender: 'female' }, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_TARGET_COOKIE,
-      DRAFT_SAVE_AND_SIGN_OUT,
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_LANG_COOKIE,
-      '?lng=en',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
+      DRAFT_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
@@ -263,13 +264,13 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', { gender: 'female' }, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_TARGET_COOKIE,
-      REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_LANG_COOKIE,
-      '?lng=en',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
+      REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
@@ -319,13 +320,13 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', {}, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_TARGET_COOKIE,
-      DRAFT_SAVE_AND_SIGN_OUT,
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_LANG_COOKIE,
-      '?lng=en',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
+      DRAFT_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
@@ -353,13 +354,13 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', {}, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_TARGET_COOKIE,
-      REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_LANG_COOKIE,
-      '?lng=en',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
+      REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
@@ -405,13 +406,13 @@ describe('PostController', () => {
     );
 
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_TARGET_COOKIE,
-      DRAFT_SAVE_AND_SIGN_OUT,
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_LANG_COOKIE,
-      '?lng=en',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
+      DRAFT_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);
@@ -438,13 +439,13 @@ describe('PostController', () => {
     );
 
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_TARGET_COOKIE,
-      REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.cookie).toHaveBeenCalledWith(
-      SIGN_OUT_REDIRECT_LANG_COOKIE,
-      '?lng=en',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
+      REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
     expect(res.redirect).toHaveBeenCalledWith(303, saveAndSignOutRedirect);

@@ -1,6 +1,7 @@
 import { mockRequest } from '../../../../../test/unit/utils/mockRequest';
 import { mockResponse } from '../../../../../test/unit/utils/mockResponse';
 import { getEndIdamSessionUrl } from '../../../../app/auth/user/oidc';
+import { SIGN_OUT_REDIRECT_TARGET_COOKIE } from '../../../../app/controller/signout';
 import { SAVE_AND_SIGN_OUT, WITHDRAW_CONFIRMATION } from '../../../urls';
 
 import { ApplicationWithdrawnPreIssueGetController } from './get';
@@ -18,7 +19,7 @@ describe('ApplicationWithdrawnPreIssueGetController', () => {
 
     expect(req.session.destroy).toHaveBeenCalled();
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       WITHDRAW_CONFIRMATION,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );

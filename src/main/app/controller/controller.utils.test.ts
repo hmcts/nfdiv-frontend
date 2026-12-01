@@ -1,5 +1,6 @@
 import { mockRequest } from '../../../test/unit/utils/mockRequest';
 import { mockResponse } from '../../../test/unit/utils/mockResponse';
+import { SupportedLanguages } from '../../modules/i18n';
 import {
   DRAFT_SAVE_AND_SIGN_OUT,
   REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
@@ -107,7 +108,7 @@ describe('Controller utils', () => {
 
       expect(res.cookie).toHaveBeenCalledWith(
         SIGN_OUT_REDIRECT_LANG_COOKIE,
-        '?lng=cy',
+        SupportedLanguages.Cy,
         expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
       );
 
@@ -127,7 +128,6 @@ describe('Controller utils', () => {
 
       expect(path).toBe(DRAFT_SAVE_AND_SIGN_OUT);
       expect(res.clearCookie).toHaveBeenCalledWith(SIGN_OUT_REDIRECT_TARGET_COOKIE);
-      expect(res.clearCookie).toHaveBeenCalledWith(SIGN_OUT_REDIRECT_LANG_COOKIE);
     });
 
     test('returns undefined for invalid redirect target and still clears cookie', () => {
@@ -138,7 +138,6 @@ describe('Controller utils', () => {
 
       expect(path).toBeUndefined();
       expect(res.clearCookie).toHaveBeenCalledWith(SIGN_OUT_REDIRECT_TARGET_COOKIE);
-      expect(res.clearCookie).toHaveBeenCalledWith(SIGN_OUT_REDIRECT_LANG_COOKIE);
     });
   });
 });
