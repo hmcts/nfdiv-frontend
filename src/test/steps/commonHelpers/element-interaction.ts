@@ -146,6 +146,10 @@ export const iClickSubmitAndExpectHubElement = async (
   await iClickSubmitAndExpectUrl(HUB_PAGE, wait, undefined, expectedElementSelector);
 };
 
+export const iClickSubmitAndExpectElement = async (expectedElementSelector: string, wait?: number, waitUntil: WaitUntil = 'load'): Promise<void> => {
+  await iClickSubmitAndExpectUrl(undefined, wait, waitUntil, expectedElementSelector);
+};
+
 export const iClickSubmitAndExpectTheCurrentPage = async (): Promise<void> => {
   const nextUrl = await iGrabCurrentUrl();
   await iClickSubmitAndExpectUrl(nextUrl);
@@ -229,8 +233,8 @@ export const isElementVisible = async (selector: string, wait: number = 1, delay
   return (await I.grabNumberOfVisibleElements(selector)) > 0;
 };
 
-const handleCookieBanner = async (action: 'accept' | 'reject'): Promise<void> => {
-  const onIdam = await iAmOnIdam();
+const handleCookieBanner = async (action: 'accept' | 'reject', onIdam?: boolean): Promise<void> => {
+  onIdam = onIdam ?? await iAmOnIdam();
   const cookieBannerSelector = onIdam
     ? 'div#cookie-banner:not([hidden])'
     : 'div.cookie-banner.govuk-cookie-banner:not([hidden])';
@@ -249,8 +253,8 @@ const handleCookieBanner = async (action: 'accept' | 'reject'): Promise<void> =>
   iClickElement(hideButtonSelector);
 };
 
-export const iRejectCookies = async (): Promise<void> => {
-  await handleCookieBanner('reject');
+export const iRejectCookies = async (onIdam?: boolean): Promise<void> => {
+  await handleCookieBanner('reject', onIdam);
 };
 
 export const iWaitForElementWithText = (selector: string, text: string, wait?: number): void => {
