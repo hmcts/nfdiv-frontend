@@ -195,11 +195,6 @@ export const iClickContinueAndExpectHubElement = async (
   await iClickContinueAndExpectUrl(HUB_PAGE, wait, undefined, expectedElementSelector);
 };
 
-export const iClickChangeLinkForQuestion = async (questionText: string): Promise<void> => {
-  const selector = `a.govuk-link:has(span.govuk-visually-hidden:has-text("${questionText}"))`;
-  await iClickToNavigate(selector);
-};
-
 export const iClickProvideInformation = async (
   nextUrl?: string,
   wait?: number,
@@ -255,10 +250,6 @@ const handleCookieBanner = async (action: 'accept' | 'reject', onIdam?: boolean)
 
 export const iRejectCookies = async (onIdam?: boolean): Promise<void> => {
   await handleCookieBanner('reject', onIdam);
-};
-
-export const iWaitForElementWithText = (selector: string, text: string, wait?: number): void => {
-  I.waitForText(text, wait, selector);
 };
 
 export const iEnterValueIntoInput = (value: string, inputSelector: string, wait?: number): void => {
