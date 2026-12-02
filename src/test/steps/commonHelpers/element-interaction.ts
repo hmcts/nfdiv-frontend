@@ -5,7 +5,7 @@ import { SupportedLanguages } from '../../../main/modules/i18n';
 import { HUB_PAGE } from '../../../main/steps/urls';
 import { GOVUK_FRONTEND_BUTTON_DEBOUNCE_TIMEOUT_IN_SECONDS } from '../postcode';
 
-import { iAmOnIdam, iClickToNavigate, iGrabCurrentUrl, iWaitForUrlParam } from './navigation';
+import { iAmOnIdam, iClickToNavigate, iGrabCurrentUrl } from './navigation';
 import { isInterimApplicationsUrl } from './url-lookup';
 import {
   getApplicantNumber,
@@ -436,15 +436,23 @@ const getLanguageToggleSelector = (lang: SupportedLanguages): string => {
 };
 
 export const iToggleLanguageToWelsh = async (): Promise<void> => {
-  await iClickToNavigate(getLanguageToggleSelector(SupportedLanguages.Cy));
-  iWaitForUrlParam('lng', SupportedLanguages.Cy, 10);
-  iWaitForVisible(getLanguageToggleSelector(SupportedLanguages.En), 10);
+  await iClickToNavigate(
+    getLanguageToggleSelector(SupportedLanguages.Cy),
+    undefined,
+    await iGrabCurrentUrl(),
+    undefined,
+    getLanguageToggleSelector(SupportedLanguages.En)
+  );
 };
 
 export const iToggleLanguageToEnglish = async (): Promise<void> => {
-  await iClickToNavigate(getLanguageToggleSelector(SupportedLanguages.En));
-  iWaitForUrlParam('lng', SupportedLanguages.En, 10);
-  iWaitForVisible(getLanguageToggleSelector(SupportedLanguages.Cy), 10);
+  await iClickToNavigate(
+    getLanguageToggleSelector(SupportedLanguages.En),
+    undefined,
+    await iGrabCurrentUrl(),
+    undefined,
+    getLanguageToggleSelector(SupportedLanguages.Cy)
+  );
 };
 
 export const iEnterMyHwfReference = async (): Promise<void> => {
