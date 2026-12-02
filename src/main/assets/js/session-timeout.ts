@@ -4,7 +4,7 @@ import { PageLink, TIMED_OUT_URL, WEBCHAT_URL } from '../../steps/urls';
 
 const eventTimer = 5 * 60 * 1000; // 5 minutes
 
-class SessionTimeout {
+export class SessionTimeout {
   TWELVE_HOURS = 12 * 60 * 60 * 1000;
   TWENTY_MINUTES = 20 * 60 * 1000;
   TIMEOUT_NOTICE = 2 * 60 * 1000; // 2 minutes
@@ -68,7 +68,7 @@ class SessionTimeout {
     }
   }
 
-  startCountdown() {
+  startCountdown(): void {
     const startTime = new Date().getTime() + this.TIMEOUT_NOTICE;
     this.countdownInterval = setInterval(() => {
       const countdown = startTime - new Date().getTime();
@@ -78,7 +78,7 @@ class SessionTimeout {
     }, 1000);
   }
 
-  clearCountdown() {
+  clearCountdown(): void {
     if (this.countdownInterval && this.countdownTimer) {
       clearInterval(this.countdownInterval);
       this.countdownTimer.innerHTML = this.convertToHumanReadableText(this.TIMEOUT_NOTICE);
@@ -104,7 +104,7 @@ class SessionTimeout {
     return '';
   }
 
-  trapFocusInModal() {
+  trapFocusInModal(): void {
     const firstFocusableElement: HTMLSpanElement | null | undefined =
       this.notificationPopup?.querySelector('#timeout-modal');
     const lastFocusableElement: HTMLAnchorElement | null | undefined =
@@ -175,7 +175,7 @@ class SessionTimeout {
     window.location.href = `${TIMED_OUT_URL}?lng=${document.documentElement.lang}`;
   }
 
-  pingUserActive() {
+  pingUserActive(): ReturnType<typeof throttle> {
     return throttle(
       () => {
         if (!this.notificationPopupIsOpen) {
