@@ -13497,7 +13497,7 @@ __metadata:
     sonar-scanner: "npm:3.1.0"
     striptags: "npm:3.2.0"
     style-loader: "npm:4.0.0"
-    tar: "npm:^7.5.16"
+    tar: "npm:^8.0.4"
     toobusy-js: "npm:0.5.1"
     ts-jest: "npm:29.4.12"
     ts-loader: "npm:9.6.2"
@@ -16691,7 +16691,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:^7.4.3, tar@npm:^7.5.16":
+"tar@npm:^7.4.3":
   version: 7.5.23
   resolution: "tar@npm:7.5.23"
   dependencies:
@@ -16701,6 +16701,13 @@ __metadata:
     minizlib: "npm:^3.1.0"
     yallist: "npm:^5.0.0"
   checksum: 10/b8550890576aa494ae1e3bfa85040bb302fb592fd9c64de9972c937ee9a54b3302cac5906d4c81cc0855eabd23b8ef3d0f0d90e499d9d7bc8d17fed3aa81d4f1
+  languageName: node
+  linkType: hard
+
+"tar@npm:^8.0.4":
+  version: 8.0.4
+  resolution: "tar@npm:8.0.4"
+  checksum: 10/3e523b78ec658ae83259d11be6bc72e2c8749eddfc755fccfae3aaff5a51cab7f4fd8c617f4ed385cf20a65e0c95e70906d7c7ada707bbd16fe7516c855e1056
   languageName: node
   linkType: hard
 
