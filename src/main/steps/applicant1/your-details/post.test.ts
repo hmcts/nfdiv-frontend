@@ -74,7 +74,7 @@ describe('YourDetailsPostController', () => {
 
     expect(res.redirect).toHaveBeenCalledWith(
       303,
-      getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}?lng=en`, 'test-id-token')
+      getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}`, 'test-id-token')
     );
   });
 

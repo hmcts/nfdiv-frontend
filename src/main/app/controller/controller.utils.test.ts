@@ -1,5 +1,6 @@
 import { mockRequest } from '../../../test/unit/utils/mockRequest';
 import { mockResponse } from '../../../test/unit/utils/mockResponse';
+import { SupportedLanguages } from '../../modules/i18n';
 import {
   DRAFT_SAVE_AND_SIGN_OUT,
   REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
@@ -10,7 +11,12 @@ import { CaseWithId } from '../case/case';
 import { DivorceOrDissolution, State, YesOrNo } from '../case/definition';
 
 import { needsToExplainDelay } from './controller.utils';
-import { destroySessionAndRedirectToSignOutPage, getPostLogoutRedirectPath } from './signout';
+import {
+  SIGN_OUT_REDIRECT_LANG_COOKIE,
+  SIGN_OUT_REDIRECT_TARGET_COOKIE,
+  destroySessionAndRedirectToSignOutPage,
+  getPostLogoutRedirectPath,
+} from './signout';
 
 describe('Controller utils', () => {
   describe('needsToExplainDelay', () => {
@@ -59,7 +65,7 @@ describe('Controller utils', () => {
       expect(req.session.destroy).toHaveBeenCalled();
       expect(res.redirect).toHaveBeenCalledWith(
         303,
-        getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}?lng=en`, 'test-id-token')
+        getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}`, 'test-id-token')
       );
     });
 
@@ -71,7 +77,7 @@ describe('Controller utils', () => {
       destroySessionAndRedirectToSignOutPage(req, res, REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT);
 
       expect(res.cookie).toHaveBeenCalledWith(
-        'nfdiv-signout-target',
+        SIGN_OUT_REDIRECT_TARGET_COOKIE,
         REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
         expect.objectContaining({
           httpOnly: true,
@@ -82,14 +88,21 @@ describe('Controller utils', () => {
       );
     });
 
-    test('does not set cookie when callback path already requested', () => {
+    test('Only set lang cookie when callback path already requested and no lang property on req', () => {
       const req = mockRequest();
+      delete req.session.lang;
       const res = mockResponse();
       (res.locals as Record<string, string>).host = 'localhost';
 
       destroySessionAndRedirectToSignOutPage(req, res, SAVE_AND_SIGN_OUT);
 
-      expect(res.cookie).not.toHaveBeenCalled();
+      expect(res.cookie).toHaveBeenCalledWith(
+        SIGN_OUT_REDIRECT_LANG_COOKIE,
+        SupportedLanguages.En,
+        expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+      );
+
+      expect(res.cookie).toHaveBeenCalledTimes(1);
     });
 
     test('uses Welsh language query param when session language is cy', () => {
@@ -99,32 +112,38 @@ describe('Controller utils', () => {
 
       destroySessionAndRedirectToSignOutPage(req, res, SAVE_AND_SIGN_OUT);
 
+      expect(res.cookie).toHaveBeenCalledWith(
+        SIGN_OUT_REDIRECT_LANG_COOKIE,
+        SupportedLanguages.Cy,
+        expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+      );
+
       expect(res.redirect).toHaveBeenCalledWith(
         303,
-        getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}?lng=cy`, 'test-id-token')
+        getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}`, 'test-id-token')
       );
     });
   });
 
   describe('getPostLogoutRedirectPath', () => {
     test('returns valid redirect target from cookie and clears cookie', () => {
-      const req = mockRequest({ cookies: { 'nfdiv-signout-target': DRAFT_SAVE_AND_SIGN_OUT } });
+      const req = mockRequest({ cookies: { [SIGN_OUT_REDIRECT_TARGET_COOKIE]: DRAFT_SAVE_AND_SIGN_OUT } });
       const res = mockResponse();
 
       const path = getPostLogoutRedirectPath(req, res);
 
       expect(path).toBe(DRAFT_SAVE_AND_SIGN_OUT);
-      expect(res.clearCookie).toHaveBeenCalledWith('nfdiv-signout-target');
+      expect(res.clearCookie).toHaveBeenCalledWith(SIGN_OUT_REDIRECT_TARGET_COOKIE);
     });
 
     test('returns undefined for invalid redirect target and still clears cookie', () => {
-      const req = mockRequest({ cookies: { 'nfdiv-signout-target': '/invalid' } });
+      const req = mockRequest({ cookies: { [SIGN_OUT_REDIRECT_TARGET_COOKIE]: '/invalid' } });
       const res = mockResponse();
 
       const path = getPostLogoutRedirectPath(req, res);
 
       expect(path).toBeUndefined();
-      expect(res.clearCookie).toHaveBeenCalledWith('nfdiv-signout-target');
+      expect(res.clearCookie).toHaveBeenCalledWith(SIGN_OUT_REDIRECT_TARGET_COOKIE);
     });
   });
 });
