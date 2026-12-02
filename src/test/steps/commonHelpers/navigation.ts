@@ -163,6 +163,10 @@ export const iAmOnPage = (urlString: string, user?: string, expectedElementSelec
   }
 };
 
+const getExpectedElementSelectorForUrl = (url: string): string => {
+  return `#${getPageTitleIdFromUrl(getUrlWithoutQuery(url) as PageLink)}`;
+}
+
 export const iClickToNavigate = async (
   selector: string,
   wait?: number,
@@ -171,18 +175,21 @@ export const iClickToNavigate = async (
   expectedElementSelector: string = ''
 ): Promise<void> => {
   const urlType = getTypeOfUrl(nextUrl);
+  const expectElement = (): boolean => expectedElementSelector.trim().length > 0;
 
   iWaitForVisible(selector, wait);
   if (urlType === 'empty-string' || urlType === undefined) {
-    return iClick(selector, { waitForNavigation: waitUntil });
+    iClick(selector, { waitForNavigation: waitUntil });
+    if (expectElement()) {
+      iWaitForElement(expectedElementSelector, wait);
+    }
+    return;
   }
 
-  let expectElement: boolean = expectedElementSelector.trim().length > 0;
   if (urlType === 'string') {
     nextUrl = setUserPathPrefix(nextUrl as string);
-    if (isInternalPageLink(nextUrl) && !expectElement) {
-      expectElement = true;
-      expectedElementSelector = `#${getPageTitleIdFromUrl(getUrlWithoutQuery(nextUrl) as PageLink)}`;
+    if (isInternalPageLink(nextUrl) && !expectElement()) {
+      expectedElementSelector = getExpectedElementSelectorForUrl(nextUrl);
     }
   }
 
@@ -195,7 +202,7 @@ export const iClickToNavigate = async (
     iClick(selector);
   }
   iWaitForUrl(nextUrl, wait, waitUntil);
-  if (expectElement) {
+  if (expectElement()) {
     iWaitForElement(expectedElementSelector, wait);
   }
 };
@@ -206,7 +213,7 @@ export const iWaitInUrlAsUser = (url: string, user?: string, wait?: number, expe
   if (expectedElementSelector && expectedElementSelector.trim().length > 0) {
     iWaitForVisible(expectedElementSelector, wait);
   } else if (isInternalPageLink(url)) {
-    expectedElementSelector = `#${getPageTitleIdFromUrl(getUrlWithoutQuery(url) as PageLink)}`;
+    expectedElementSelector = getExpectedElementSelectorForUrl(url);
     iWaitForVisible(expectedElementSelector, wait);
   }
 };
