@@ -10,7 +10,7 @@ import {
 } from '../../../main/steps/urls';
 import { config as testConfig } from '../../config';
 
-import { WaitUntil, iClick, iDontSeeElementInDOM, iWaitForElement, iWaitForVisible } from './element-interaction';
+import { WaitUntil, iClick, iDontSeeElementInDOM, iWaitForVisible } from './element-interaction';
 import { TestUserKey } from './idam-user-manager';
 import { logAndThrow, logger } from './logger';
 import {
@@ -177,7 +177,7 @@ export const iClickToNavigate = async (
   if (urlType === 'empty-string' || urlType === undefined) {
     iClick(selector, { waitForNavigation: waitUntil });
     if (expectElement()) {
-      iWaitForElement(expectedElementSelector, wait);
+      iWaitForVisible(expectedElementSelector, wait);
     }
     return;
   }
@@ -199,7 +199,7 @@ export const iClickToNavigate = async (
   }
   iWaitForUrl(nextUrl, wait, waitUntil);
   if (expectElement()) {
-    iWaitForElement(expectedElementSelector, wait);
+    iWaitForVisible(expectedElementSelector, wait);
   }
 };
 
