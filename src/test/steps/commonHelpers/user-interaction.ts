@@ -2,7 +2,7 @@ import { AxiosResponse } from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import { capitalize } from 'lodash';
 
-import { OidcResponse, getIdamToken } from '../../../main/app/auth/user/oidc';
+import { getIdamToken, OidcResponse } from '../../../main/app/auth/user/oidc';
 import { Gender } from '../../../main/app/case/definition';
 import { UserDetails } from '../../../main/app/controller/AppRequest';
 import {
@@ -18,19 +18,16 @@ import {
 import { config as testConfig } from '../../config';
 
 import {
-  iClickSubmit,
+  iClickSubmitAndExpectElement,
   iClickSubmitAndExpectUrl,
   iEnterValueIntoInput,
   iRejectCookies,
   iSelectRadioValue,
   iWaitForElement,
-  iWaitForElementWithText,
 } from './element-interaction';
 import { TestUserAndPassword, TestUserKey } from './idam-user-manager';
 import { logAndThrow } from './logger';
 import { iAmOnIdam, iAmOnNfd, iAmOnPage, iClickToNavigate, iGrabCurrentUrl, iWaitInUrl } from './navigation';
-
-const { I } = inject();
 
 const LOGIN_TIMEOUT = 60;
 
@@ -68,56 +65,26 @@ export const iSignOut = (): void => {
 };
 
 const iClickSignIn = async (): Promise<void> => {
-  await iClickToNavigate('a.govuk-button[href="/enter-email"]', LOGIN_TIMEOUT);
+  await iClickToNavigate(
+    'a.govuk-button[href="/enter-email"]',
+    LOGIN_TIMEOUT,
+    `${testConfig.IDAM_WEB_BASE_URL}/enter-email`,
+    'domcontentloaded'
+  );
 };
 
-const iEnterUsername = (username: string): void => {
-  iEnterValueIntoInput(username, '#username');
+const iEnterEmail = async (email: string): Promise<void> => {
+  iEnterValueIntoInput(email, '#email', LOGIN_TIMEOUT);
+  await iClickSubmitAndExpectUrl(`${testConfig.IDAM_WEB_BASE_URL}/enter-password`, LOGIN_TIMEOUT, 'domcontentloaded');
 };
 
-const iEnterEmail = (email: string): void => {
-  iEnterValueIntoInput(email, '#email');
+const iEnterPassword = async (password: string): Promise<void> => {
+  iEnterValueIntoInput(password, '#password', LOGIN_TIMEOUT);
+  await iClickSubmitAndExpectElement('#nfdServiceNavigation', LOGIN_TIMEOUT);
 };
 
-const iEnterPassword = (password: string): void => {
-  iEnterValueIntoInput(password, '#password');
-};
-
-const doClassicLogin = async (username: string, password: string): Promise<void> => {
-  iEnterUsername(username);
-  iEnterPassword(password);
-  await iClickSubmit();
-};
-
-const doModernLogin = async (username: string, password: string): Promise<void> => {
-  const emailPasswordLabelSelector = 'label.govuk-label.govuk-label--l';
-  const modernEmailLabelText = 'Enter your email address';
-  const modernPasswordLabelText = 'Enter your password';
-
-  await iClickSignIn();
-  iWaitForElementWithText(emailPasswordLabelSelector, modernEmailLabelText, LOGIN_TIMEOUT);
-  iEnterEmail(username);
-  await iClickSubmit();
-  iWaitForElementWithText(emailPasswordLabelSelector, modernPasswordLabelText, LOGIN_TIMEOUT);
-  iEnterPassword(password);
-  await iClickSubmit();
-};
-
-const isModernIdamLogin = async (): Promise<boolean> => {
-  const modernIntroSelector = 'div.govuk-grid-row > div.govuk-grid-column-two-thirds > p.govuk-body';
-  const modernIntroText = 'You may already have an account if you have used an HMCTS service before';
-
-  try {
-    iWaitForElementWithText(modernIntroSelector, modernIntroText, 10);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-const iWaitForNfdServiceLink = (timeout = LOGIN_TIMEOUT): void => {
-  iWaitForElementWithText('a.govuk-service-navigation__link', 'Apply for a divorce', timeout);
-};
+const iRejectIdamCookies = async (): Promise<void> => iRejectCookies(true);
+const iRejectServiceCookies = async (): Promise<void> => iRejectCookies(false);
 
 const doIdamLogin = async (
   username: string,
@@ -133,23 +100,16 @@ const doIdamLogin = async (
     await iClickSignOut();
   }
   if (await iAmOnIdam()) {
-    const loginHeading = 'Sign in or create an account';
-    iWaitForElementWithText('h1', loginHeading, LOGIN_TIMEOUT);
-
     if (rejectCookies) {
-      await iRejectCookies();
+      await iRejectIdamCookies();
     }
 
-    if (await isModernIdamLogin()) {
-      await doModernLogin(username, password);
-      return;
-    }
-
-    await doClassicLogin(username, password);
+    await iClickSignIn();
+    await iEnterEmail(username);
+    await iEnterPassword(password);
   }
-  iWaitForNfdServiceLink();
   if (rejectCookies) {
-    await iRejectCookies();
+    await iRejectServiceCookies();
   }
 };
 
@@ -172,10 +132,6 @@ export const autoLogin = {
   check: async (): Promise<void> => {
     iAmOnPage(YOUR_DETAILS_URL);
   },
-  restore: (cookies: CodeceptJS.Cookie[]): void => {
-    I.amOnPage('/info');
-    I.setCookie(cookies);
-  },
 };
 
 export const autoLoginForApplicant2 = {
@@ -187,10 +143,6 @@ export const autoLoginForApplicant2 = {
   check: async (): Promise<void> => {
     iAmOnPage(APPLICANT_2 + ENTER_YOUR_ACCESS_CODE);
   },
-  restore: (cookies: CodeceptJS.Cookie[]): void => {
-    I.amOnPage('/info');
-    I.setCookie(cookies);
-  },
 };
 
 export const autoLoginForRespondent = {
@@ -201,10 +153,6 @@ export const autoLoginForRespondent = {
   },
   check: async (): Promise<void> => {
     iAmOnPage(APPLICANT_2 + ENTER_YOUR_ACCESS_CODE);
-  },
-  restore: (cookies: CodeceptJS.Cookie[]): void => {
-    I.amOnPage('/info');
-    I.setCookie(cookies);
   },
 };
 
