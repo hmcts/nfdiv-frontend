@@ -1,4 +1,3 @@
-import { SupportedLanguages } from '../../../main/modules/i18n';
 import { getPageTitleIdFromUrl } from '../../../main/steps/url-utils';
 import {
   APPLICANT_2,
