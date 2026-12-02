@@ -165,7 +165,7 @@ export const iAmOnPage = (urlString: string, user?: string, expectedElementSelec
 
 const getExpectedElementSelectorForUrl = (url: string): string => {
   return `#${getPageTitleIdFromUrl(getUrlWithoutQuery(url) as PageLink)}`;
-}
+};
 
 export const iClickToNavigate = async (
   selector: string,

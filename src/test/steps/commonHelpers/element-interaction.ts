@@ -146,7 +146,11 @@ export const iClickSubmitAndExpectHubElement = async (
   await iClickSubmitAndExpectUrl(HUB_PAGE, wait, undefined, expectedElementSelector);
 };
 
-export const iClickSubmitAndExpectElement = async (expectedElementSelector: string, wait?: number, waitUntil: WaitUntil = 'load'): Promise<void> => {
+export const iClickSubmitAndExpectElement = async (
+  expectedElementSelector: string,
+  wait?: number,
+  waitUntil: WaitUntil = 'load'
+): Promise<void> => {
   await iClickSubmitAndExpectUrl(undefined, wait, waitUntil, expectedElementSelector);
 };
 
@@ -229,7 +233,7 @@ export const isElementVisible = async (selector: string, wait: number = 1, delay
 };
 
 const handleCookieBanner = async (action: 'accept' | 'reject', onIdam?: boolean): Promise<void> => {
-  onIdam = onIdam ?? await iAmOnIdam();
+  onIdam = onIdam ?? (await iAmOnIdam());
   const cookieBannerSelector = onIdam
     ? 'div#cookie-banner:not([hidden])'
     : 'div.cookie-banner.govuk-cookie-banner:not([hidden])';
