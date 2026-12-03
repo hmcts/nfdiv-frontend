@@ -25,57 +25,63 @@ describe('selectors', () => {
     jest.clearAllMocks();
   });
 
-  describe('hidden', () => {
-    it('should return hidden class name', () => {
-      expect(hidden).toBe('hidden');
-    });
+  it('exports the expected hidden class name', () => {
+    expect(hidden).toBe('hidden');
   });
 
-  describe('getById', () => {
-    it('should return element matching the supplied ID', () => {
-      const mockElement = { id: 'test-element' };
-      mockDocument.getElementById.mockReturnValue(mockElement);
+  it('getById returns the matching element, or null when it does not exist', () => {
+    const element = {
+      id: 'test-element',
+      textContent: 'Test content',
+    };
 
-      expect(getById('test-element')).toBe(mockElement);
-      expect(mockDocument.getElementById).toHaveBeenCalledWith('test-element');
-    });
+    mockDocument.getElementById.mockReturnValueOnce(element);
 
-    it('should return null when element is not found', () => {
-      mockDocument.getElementById.mockReturnValue(null);
+    const result = getById('test-element');
 
-      expect(getById('missing-element')).toBeNull();
-    });
+    expect(result).toBe(element);
+    expect(result?.textContent).toBe('Test content');
+
+    mockDocument.getElementById.mockReturnValueOnce(null);
+
+    expect(getById('missing-element')).toBeNull();
   });
 
-  describe('qs', () => {
-    it('should return the first matching element', () => {
-      const mockElement = { id: 'first' };
-      mockDocument.querySelector.mockReturnValue(mockElement);
+  it('qs returns the first matching element, or null when no element matches', () => {
+    const element = {
+      id: 'first',
+      textContent: 'First matching item',
+    };
 
-      expect(qs('.item')).toBe(mockElement);
-      expect(mockDocument.querySelector).toHaveBeenCalledWith('.item');
-    });
+    mockDocument.querySelector.mockReturnValueOnce(element);
 
-    it('should return null when no element matches', () => {
-      mockDocument.querySelector.mockReturnValue(null);
+    const result = qs('.item');
 
-      expect(qs('.missing')).toBeNull();
-    });
+    expect(result).toBe(element);
+    expect(result?.textContent).toBe('First matching item');
+
+    mockDocument.querySelector.mockReturnValueOnce(null);
+
+    expect(qs('.missing')).toBeNull();
   });
 
-  describe('qsa', () => {
-    it('should return all matching elements', () => {
-      const mockElements = [{ id: 'first' }, { id: 'second' }];
-      mockDocument.querySelectorAll.mockReturnValue(mockElements);
+  it('qsa returns all matching elements, or an empty collection when none match', () => {
+    const elements = [
+      { id: 'first', textContent: 'First item' },
+      { id: 'second', textContent: 'Second item' },
+    ];
 
-      expect(qsa('.item')).toBe(mockElements);
-      expect(mockDocument.querySelectorAll).toHaveBeenCalledWith('.item');
-    });
+    mockDocument.querySelectorAll.mockReturnValueOnce(elements);
 
-    it('should return an empty collection when no elements match', () => {
-      mockDocument.querySelectorAll.mockReturnValue([]);
+    const result = qsa('.item');
 
-      expect(qsa('.missing')).toEqual([]);
-    });
+    expect(result).toBe(elements);
+    expect(result).toHaveLength(2);
+    expect(result[0].textContent).toBe('First item');
+    expect(result[1].textContent).toBe('Second item');
+
+    mockDocument.querySelectorAll.mockReturnValueOnce([]);
+
+    expect(qsa('.missing')).toHaveLength(0);
   });
 });

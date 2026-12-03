@@ -42,7 +42,10 @@ export class SessionTimeout {
   scheduleSignOut(): void {
     this.scheduleNotificationPopup();
     clearTimeout(this.timeout);
-    this.timeout = setTimeout(this.saveSessionAndRedirect, this.sessionTimeoutInterval);
+    this.timeout = setTimeout(
+      () => this.saveSessionAndRedirect(),
+      this.sessionTimeoutInterval
+    );
   }
 
   scheduleNotificationPopup(): void {

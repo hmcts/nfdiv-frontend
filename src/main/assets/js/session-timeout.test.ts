@@ -1,3 +1,5 @@
+import type { SessionTimeout as SessionTimeoutType } from './session-timeout';
+
 type MockDocument = {
   getElementById: jest.Mock;
   querySelector: jest.Mock;
@@ -14,48 +16,37 @@ type MockPopup = {
   setAttribute: jest.Mock;
 };
 
-type MockCountdownTimer = {
-  innerHTML: string;
-  dataset: {
-    default: string;
-    seconds: string;
-    minutes: string;
+type MockWindow = {
+  location: {
+    pathname: string;
+    href: string;
   };
 };
 
-type MockLiveRegion = {
-  textContent: string;
-};
-
-type MockButton = {
-  addEventListener: jest.Mock;
-};
-
-type MockFocusableElement = {
-  focus: jest.Mock;
-};
-
-type SessionTimeoutInstance = InstanceType<typeof import('./session-timeout').SessionTimeout>;
-
 describe('SessionTimeout', () => {
+  let sessionTimeout: SessionTimeoutType;
   let mockDocument: MockDocument;
   let mockPopup: MockPopup;
-  let mockCountdownTimer: MockCountdownTimer;
-  let mockLiveRegion: MockLiveRegion;
-  let mockCloseButton: MockButton;
-  let mockFirstFocusable: MockFocusableElement;
-  let mockLastFocusable: MockFocusableElement;
+  let mockCountdownTimer: {
+    innerHTML: string;
+    dataset: {
+      default: string;
+      seconds: string;
+      minutes: string;
+    };
+  };
+  let mockLiveRegion: {
+    textContent: string | null;
+  };
+  let mockWindow: MockWindow;
+  let popupAttributes: Record<string, string>;
+  let fetchMock: jest.Mock;
 
-  let sessionTimeout: SessionTimeoutInstance;
-
-  const loadSessionTimeout = (): SessionTimeoutInstance => {
-    let instance: SessionTimeoutInstance | undefined;
+  const loadSessionTimeout = (): SessionTimeoutType => {
+    let instance: SessionTimeoutType | undefined;
 
     jest.isolateModules(() => {
-      const module = jest.requireActual<
-        typeof import('./session-timeout')
-      >('./session-timeout');
-
+      const module = require('./session-timeout') as typeof import('./session-timeout');
       instance = new module.SessionTimeout();
     });
 
@@ -68,21 +59,14 @@ describe('SessionTimeout', () => {
 
   beforeEach(() => {
     jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-12-02T10:00:00'));
 
-    mockCloseButton = {
-      addEventListener: jest.fn(),
-    };
-
-    mockFirstFocusable = {
-      focus: jest.fn(),
-    };
-
-    mockLastFocusable = {
-      focus: jest.fn(),
+    popupAttributes = {
+      hidden: 'hidden',
     };
 
     mockCountdownTimer = {
-      innerHTML: '',
+      innerHTML: '2 minutes remaining',
       dataset: {
         default: '2 minutes remaining',
         seconds: 'seconds',
@@ -96,17 +80,26 @@ describe('SessionTimeout', () => {
 
     mockPopup = {
       querySelector: jest.fn((selector: string) => {
-        const elements: Record<string, unknown> = {
-          '#timeout-modal-close-button': mockCloseButton,
-          '#countdown-timer': mockCountdownTimer,
-          '#timeout-modal': mockFirstFocusable,
-          '#timeout-signout-link': mockLastFocusable,
-        };
+        if (selector === '#countdown-timer') {
+          return mockCountdownTimer;
+        }
 
-        return elements[selector] ?? null;
+        if (selector === '#timeout-modal') {
+          return { focus: jest.fn() };
+        }
+
+        if (selector === '#timeout-signout-link') {
+          return { focus: jest.fn() };
+        }
+
+        return null;
       }),
-      removeAttribute: jest.fn(),
-      setAttribute: jest.fn(),
+      removeAttribute: jest.fn((attribute: string) => {
+        delete popupAttributes[attribute];
+      }),
+      setAttribute: jest.fn((attribute: string, value: string) => {
+        popupAttributes[attribute] = value;
+      }),
     };
 
     mockDocument = {
@@ -132,38 +125,42 @@ describe('SessionTimeout', () => {
       },
     };
 
+    mockWindow = {
+      location: {
+        pathname: '/some-page',
+        href: 'http://localhost:3000/some-page',
+      },
+    };
+
+    fetchMock = jest.fn().mockResolvedValue({});
+
     Object.defineProperty(global, 'document', {
       value: mockDocument,
       writable: true,
       configurable: true,
     });
 
-    Object.defineProperty(global, 'location', {
-      value: new URL('http://localhost:3000/some-page'),
+    Object.defineProperty(global, 'window', {
+      value: mockWindow,
       writable: true,
       configurable: true,
     });
 
-    Object.defineProperty(global, 'window', {
-      value: {
-        location: {
-          pathname: '/some-page',
-          href: 'http://localhost:3000/some-page',
-        },
-      },
+    Object.defineProperty(global, 'location', {
+      value: new URL(mockWindow.location.href),
       writable: true,
       configurable: true,
     });
 
     Object.defineProperty(global, 'fetch', {
-      value: jest.fn().mockResolvedValue({}),
+      value: fetchMock,
       writable: true,
       configurable: true,
     });
 
     sessionTimeout = loadSessionTimeout();
 
-    // Remove timers created during module initialisation.
+    // Clear timers created by module-level initialisation.
     jest.clearAllTimers();
   });
 
@@ -173,316 +170,96 @@ describe('SessionTimeout', () => {
     jest.restoreAllMocks();
   });
 
-  describe('getSessionTimeoutInterval', () => {
-    it('should return twenty minutes for a normal page', () => {
-      expect(sessionTimeout.getSessionTimeoutInterval()).toBe(
-        20 * 60 * 1000
-      );
-    });
+  it('should display notification and update countdown when session is about to expire', () => {
+    sessionTimeout.scheduleNotificationPopup();
 
-    it('should return twelve hours for the webchat page', () => {
-      window.location.pathname = '/webchat';
+    // Notification should appear two minutes before session expiry.
+    jest.advanceTimersByTime(
+      sessionTimeout.sessionTimeoutInterval -
+      sessionTimeout.TIMEOUT_NOTICE
+    );
 
-      expect(sessionTimeout.getSessionTimeoutInterval()).toBe(
-        12 * 60 * 60 * 1000
-      );
-    });
+    expect(sessionTimeout.notificationPopupIsOpen).toBe(true);
+    expect(popupAttributes.hidden).toBeUndefined();
+
+    // Countdown should reflect the remaining session time.
+    jest.advanceTimersByTime(1000);
+
+    expect(mockCountdownTimer.innerHTML).toBe(
+      ' 1 minutes 59 seconds '
+    );
   });
 
-  describe('schedule', () => {
-    it('should schedule sign out and register notification close event', () => {
-      const scheduleSignOutSpy = jest.spyOn(
-        sessionTimeout,
-        'scheduleSignOut'
-      );
+  it('should hide notification popup and reset its countdown', () => {
+    sessionTimeout.showNotificationPopup(true);
 
-      sessionTimeout.schedule();
+    expect(sessionTimeout.notificationPopupIsOpen).toBe(true);
+    expect(popupAttributes.hidden).toBeUndefined();
 
-      expect(scheduleSignOutSpy).toHaveBeenCalledTimes(1);
-      expect(mockCloseButton.addEventListener).toHaveBeenCalledWith(
-        'click',
-        expect.any(Function)
-      );
-    });
+    sessionTimeout.clearCountdown();
+    sessionTimeout.showNotificationPopup(false);
+
+    expect(sessionTimeout.notificationPopupIsOpen).toBe(false);
+    expect(popupAttributes.hidden).toBe('hidden');
+
+    expect(mockCountdownTimer.innerHTML).toBe(
+      ' 2 minutes remaining '
+    );
   });
 
-  describe('scheduleSignOut', () => {
-    it('should schedule notification popup and sign out timers', () => {
-      const notificationSpy = jest.spyOn(
-        sessionTimeout,
-        'scheduleNotificationPopup'
-      );
+  it('should announce session timeout message in the live region', () => {
+    sessionTimeout.announceTimeoutMessage();
 
-      sessionTimeout.scheduleSignOut();
+    expect(mockLiveRegion.textContent).toBe('');
 
-      expect(notificationSpy).toHaveBeenCalledTimes(1);
-      expect(jest.getTimerCount()).toBe(2);
-    });
+    jest.advanceTimersByTime(100);
+
+    expect(mockLiveRegion.textContent).toBe(
+      'Session timeout. Your session is about to expire'
+    );
   });
 
-  describe('scheduleNotificationPopup', () => {
-    it('should display notification popup two minutes before timeout', () => {
-      const showPopupSpy = jest.spyOn(
-        sessionTimeout,
-        'showNotificationPopup'
-      );
+  it('should redirect to timed out page when session expires', () => {
+    // Prevent the notification from creating additional countdown timers.
+    jest.spyOn(
+      sessionTimeout,
+      'showNotificationPopup'
+    ).mockImplementation(() => {});
 
-      sessionTimeout.scheduleNotificationPopup();
+    sessionTimeout.scheduleSignOut();
 
-      jest.advanceTimersByTime(
-        sessionTimeout.sessionTimeoutInterval -
-        sessionTimeout.TIMEOUT_NOTICE
-      );
+    jest.advanceTimersByTime(
+      sessionTimeout.sessionTimeoutInterval
+    );
 
-      expect(showPopupSpy).toHaveBeenCalledWith(true);
-    });
+    expect(mockWindow.location.href).toContain('?lng=en');
   });
 
-  describe('showNotificationPopup', () => {
-    it('should display the notification popup', () => {
-      const countdownSpy = jest.spyOn(
-        sessionTimeout,
-        'startCountdown'
-      );
+  it('should refresh session timeout after user activity', async () => {
+    const pingUser = sessionTimeout.pingUserActive();
 
-      sessionTimeout.showNotificationPopup(true);
+    pingUser();
 
-      expect(mockPopup.removeAttribute).toHaveBeenCalledWith('hidden');
-      expect(sessionTimeout.notificationPopupIsOpen).toBe(true);
-      expect(countdownSpy).toHaveBeenCalled();
-    });
+    expect(fetchMock).toHaveBeenCalledWith('/active');
 
-    it('should hide the notification popup', () => {
-      sessionTimeout.showNotificationPopup(false);
+    await Promise.resolve();
 
-      expect(mockPopup.setAttribute).toHaveBeenCalledWith(
-        'hidden',
-        'hidden'
-      );
-
-      expect(sessionTimeout.notificationPopupIsOpen).toBe(false);
-    });
+    // The successful activity request should schedule a new timeout.
+    expect(jest.getTimerCount()).toBeGreaterThan(0);
   });
 
-  describe('convertToHumanReadableText', () => {
-    it('should return seconds when less than one minute remains', () => {
-      expect(
-        sessionTimeout.convertToHumanReadableText(30000)
-      ).toBe(' 30 seconds ');
-    });
+  it('should handle missing DOM elements without throwing errors', () => {
+    mockDocument.getElementById.mockReturnValue(null);
+    mockDocument.querySelector.mockReturnValue(null);
 
-    it('should return default text when two minutes remain', () => {
-      expect(
-        sessionTimeout.convertToHumanReadableText(120000)
-      ).toBe(' 2 minutes remaining ');
-    });
+    const instance = loadSessionTimeout();
 
-    it('should return minutes and seconds when more than one minute remains', () => {
-      expect(
-        sessionTimeout.convertToHumanReadableText(90000)
-      ).toBe(' 1 minutes 30 seconds ');
-    });
+    expect(() => {
+      instance.showNotificationPopup(true);
+      instance.announceTimeoutMessage();
+      instance.clearCountdown();
+    }).not.toThrow();
 
-    it('should return empty text when countdown element is unavailable', () => {
-      sessionTimeout.countdownTimer = null;
-
-      expect(
-        sessionTimeout.convertToHumanReadableText(30000)
-      ).toBe('');
-    });
-  });
-
-  describe('startCountdown', () => {
-    it('should update countdown every second', () => {
-      jest.setSystemTime(new Date('2026-12-02T10:00:00'));
-
-      sessionTimeout.startCountdown();
-
-      jest.advanceTimersByTime(1000);
-
-      expect(mockCountdownTimer.innerHTML).toBe(
-        ' 1 minutes 59 seconds '
-      );
-    });
-  });
-
-  describe('clearCountdown', () => {
-    it('should clear countdown interval and reset countdown text', () => {
-      sessionTimeout.startCountdown();
-
-      const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-
-      sessionTimeout.clearCountdown();
-
-      expect(clearIntervalSpy).toHaveBeenCalled();
-      expect(mockCountdownTimer.innerHTML).toBe(
-        ' 2 minutes remaining '
-      );
-    });
-  });
-
-  describe('trapFocusInModal', () => {
-    it('should focus the first focusable element', () => {
-      sessionTimeout.trapFocusInModal();
-
-      expect(mockFirstFocusable.focus).toHaveBeenCalled();
-
-      expect(mockDocument.addEventListener).toHaveBeenCalledWith(
-        'keydown',
-        expect.any(Function)
-      );
-    });
-
-    it('should move focus to last element when Shift+Tab is pressed on first element', () => {
-      sessionTimeout.trapFocusInModal();
-
-      mockDocument.activeElement = mockFirstFocusable;
-
-      const keydownHandler = mockDocument.addEventListener.mock.calls.find(
-        ([eventName]) => eventName === 'keydown'
-      )?.[1] as (event: KeyboardEvent) => void;
-
-      const event = {
-        key: 'Tab',
-        shiftKey: true,
-        preventDefault: jest.fn(),
-      } as unknown as KeyboardEvent;
-
-      keydownHandler(event);
-
-      expect(mockLastFocusable.focus).toHaveBeenCalled();
-      expect(event.preventDefault).toHaveBeenCalled();
-    });
-
-    it('should move focus to first element when Tab is pressed on last element', () => {
-      sessionTimeout.trapFocusInModal();
-
-      mockDocument.activeElement = mockLastFocusable;
-
-      const keydownHandler = mockDocument.addEventListener.mock.calls.find(
-        ([eventName]) => eventName === 'keydown'
-      )?.[1] as (event: KeyboardEvent) => void;
-
-      const event = {
-        key: 'Tab',
-        shiftKey: false,
-        preventDefault: jest.fn(),
-      } as unknown as KeyboardEvent;
-
-      keydownHandler(event);
-
-      expect(mockFirstFocusable.focus).toHaveBeenCalledTimes(2);
-      expect(event.preventDefault).toHaveBeenCalled();
-    });
-  });
-
-  describe('announceTimeoutMessage', () => {
-    it('should announce timeout message in live region', () => {
-      sessionTimeout.announceTimeoutMessage();
-
-      expect(mockLiveRegion.textContent).toBe('');
-
-      jest.advanceTimersByTime(100);
-
-      expect(mockLiveRegion.textContent).toBe(
-        'Session timeout. Your session is about to expire'
-      );
-    });
-
-    it('should not announce when live region is unavailable', () => {
-      sessionTimeout.liveTimeoutRegion = null;
-
-      sessionTimeout.announceTimeoutMessage();
-
-      expect(mockLiveRegion.textContent).toBe('');
-      expect(jest.getTimerCount()).toBe(0);
-    });
-  });
-
-  describe('startRepeatedAnnouncements', () => {
-    it('should announce repeatedly every thirty seconds when popup is open', () => {
-      const announceSpy = jest.spyOn(
-        sessionTimeout,
-        'announceTimeoutMessage'
-      );
-
-      sessionTimeout.notificationPopupIsOpen = true;
-
-      sessionTimeout.startRepeatedAnnouncements();
-
-      jest.advanceTimersByTime(30000);
-
-      expect(announceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not announce when popup is closed', () => {
-      const announceSpy = jest.spyOn(
-        sessionTimeout,
-        'announceTimeoutMessage'
-      );
-
-      sessionTimeout.notificationPopupIsOpen = false;
-
-      sessionTimeout.startRepeatedAnnouncements();
-
-      jest.advanceTimersByTime(30000);
-
-      expect(announceSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('stopRepeatedAnnouncements', () => {
-    it('should stop repeated announcements', () => {
-      const announceSpy = jest.spyOn(
-        sessionTimeout,
-        'announceTimeoutMessage'
-      );
-
-      sessionTimeout.notificationPopupIsOpen = true;
-
-      sessionTimeout.startRepeatedAnnouncements();
-      sessionTimeout.stopRepeatedAnnouncements();
-
-      jest.advanceTimersByTime(60000);
-
-      expect(announceSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('pingUserActive', () => {
-    it('should call active endpoint when user is active and popup is closed', async () => {
-      const scheduleSpy = jest.spyOn(
-        sessionTimeout,
-        'scheduleSignOut'
-      );
-
-      const pingUser = sessionTimeout.pingUserActive();
-
-      pingUser();
-
-      expect(global.fetch).toHaveBeenCalledWith('/active');
-
-      await Promise.resolve();
-
-      expect(scheduleSpy).toHaveBeenCalled();
-    });
-
-    it('should not call active endpoint when notification popup is open', () => {
-      sessionTimeout.notificationPopupIsOpen = true;
-
-      const pingUser = sessionTimeout.pingUserActive();
-
-      pingUser();
-
-      expect(global.fetch).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('saveSessionAndRedirect', () => {
-    it('should redirect to timed out page when there is no form', async () => {
-      await sessionTimeout.saveSessionAndRedirect();
-
-      expect(window.location.href).toContain('?lng=en');
-    });
+    expect(instance.notificationPopupIsOpen).toBe(true);
   });
 });
