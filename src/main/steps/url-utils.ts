@@ -1,3 +1,5 @@
+import { camelCase } from 'lodash';
+
 import {
   ACCESSIBILITY_STATEMENT_URL,
   APPLICANT_2,
@@ -64,12 +66,5 @@ export const jurisdictionUrls: PageLink[] = [
 ];
 
 export const getPageTitleIdFromUrl = (path: PageLink): string => {
-  const words = path
-    .split('/')
-    .flatMap(segment => segment.split('-'))
-    .filter(Boolean);
-  const [firstWord = '', ...otherWords] = words;
-
-  const camelCasePath = firstWord + otherWords.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join('');
-  return `${camelCasePath}Title`;
+  return `${camelCase(path)}Title`;
 };
