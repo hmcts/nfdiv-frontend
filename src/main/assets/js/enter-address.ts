@@ -31,19 +31,11 @@ if (form && getById('enterPostcode')) {
 
   const isSearchGovRecordsForm = getById('applicant1SearchGovRecordsPartnerLastKnownAddressDates-hint') !== null;
 
-  const addressOverseas = formData.get('applicant1AddressOverseas') || formData.get('applicant2AddressOverseas');
-
-  if (addressOverseas || addressCountry || hasBackendError) {
+  if (addressCountry || hasBackendError) {
     hideEnterPostcode();
 
     if ((addressCountry && !isCountryUk(addressCountry as string)) || (!addressCountry && hasBackendError)) {
-      if (isSearchGovRecordsForm) {
-        showUkAddressFields();
-      } else {
-        showInternationalAddressFields();
-      }
-    } else if (addressOverseas) {
-      showInternationalAddressFields();
+      isSearchGovRecordsForm ? showUkAddressFields() : showInternationalAddressFields();
     } else {
       showUkAddressFields();
     }
