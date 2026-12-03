@@ -46,15 +46,14 @@
           }
         },
         items: [
-          { text: yes, value: 'Yes', checked: userCase[fieldName] == 'Yes', id: 'yes' },
+          { text: yes, value: 'Yes', checked: userCase[fieldName] == 'Yes' },
           {
             text: no,
             value: 'No',
             checked: userCase[fieldName] == 'No',
             conditional: {
               html: textArea
-            },
-            id: 'no'
+            }
           }
         ],
         errorMessage: getError(fieldName),
