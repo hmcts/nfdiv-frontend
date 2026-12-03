@@ -135,6 +135,7 @@
     "html-webpack-plugin": "5.6.8",
     "husky": "9.1.7",
     "jest": "30.4.2",
+    "jest-environment-jsdom": "30",
     "jest-html-reporters": "^3.1.7",
     "jest-junit": "^16.0.0",
     "lint-staged": "16.4.0",
