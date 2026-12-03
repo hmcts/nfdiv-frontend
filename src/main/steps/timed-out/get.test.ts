@@ -12,7 +12,7 @@ describe('TimedOutGetController', () => {
     const req = mockRequest();
     const res = mockResponse();
     (res.locals as Record<string, string>).host = 'localhost';
-    (req as { path: string }).path = TIMED_OUT_URL;
+    req.url = TIMED_OUT_URL;
 
     await controller.get(req, res);
 
@@ -24,7 +24,7 @@ describe('TimedOutGetController', () => {
     );
     expect(res.redirect).toHaveBeenCalledWith(
       303,
-      getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}?lng=en`, 'test-id-token')
+      getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}`, 'test-id-token')
     );
   });
 });
