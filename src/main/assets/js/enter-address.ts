@@ -43,7 +43,11 @@ if (form && getById('enterPostcode')) {
       (addressCountry && !isCountryUk(addressCountry as string)) ||
       (!addressCountry && hasBackendError)
     ) {
-      isSearchGovRecordsForm ? showUkAddressFields() : showInternationalAddressFields();
+      if (isSearchGovRecordsForm) {
+        showUkAddressFields();
+      } else {
+        showInternationalAddressFields();
+      }
     } else {
       showUkAddressFields();
     }
