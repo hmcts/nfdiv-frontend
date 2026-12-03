@@ -254,30 +254,29 @@ const languages = {
 const getDownloadLogic: TranslationFn = content => {
   const { userCase } = content;
 
-  const bailiffService = userCase.alternativeServiceOutcomes?.find(
-    alternativeServiceOutcome =>
-      alternativeServiceOutcome.value.alternativeServiceType === AlternativeServiceType.BAILIFF
-  );
+  const bailiffService =
+    userCase.alternativeServiceOutcomes?.[0]?.value?.alternativeServiceType &&
+    [AlternativeServiceType.BAILIFF].includes(userCase.alternativeServiceOutcomes[0].value.alternativeServiceType)
+      ? userCase.alternativeServiceOutcomes?.[0]
+      : undefined;
 
-  const deemedOrDispensedService = userCase.alternativeServiceOutcomes?.find(
-    alternativeServiceOutcome =>
-      alternativeServiceOutcome.value.alternativeServiceType === AlternativeServiceType.DEEMED ||
-      alternativeServiceOutcome.value.alternativeServiceType === AlternativeServiceType.DISPENSED
-  );
+  const deemedOrDispensedService =
+    userCase.alternativeServiceOutcomes?.[0]?.value?.alternativeServiceType &&
+    [AlternativeServiceType.DEEMED, AlternativeServiceType.DISPENSED].includes(
+      userCase.alternativeServiceOutcomes[0].value.alternativeServiceType
+    )
+      ? userCase.alternativeServiceOutcomes?.[0]
+      : undefined;
 
-  const deemedOrDispensedOrAlternativeService = userCase.alternativeServiceOutcomes?.find(
-    alternativeServiceOutcome =>
-      alternativeServiceOutcome.value.alternativeServiceType === AlternativeServiceType.DEEMED ||
-      alternativeServiceOutcome.value.alternativeServiceType === AlternativeServiceType.DISPENSED ||
-      alternativeServiceOutcome.value.alternativeServiceType === AlternativeServiceType.ALTERNATIVE_SERVICE
-  );
-
-  const hasRefusalOrder = [
-    DocumentType.ALTERNATIVE_SERVICE_REFUSED,
-    DocumentType.DEEMED_SERVICE_REFUSED,
-    DocumentType.DISPENSE_WITH_SERVICE_REFUSED,
-    DocumentType.BAILIFF_SERVICE_REFUSED,
-  ].some(document => !!findDocument(userCase, document));
+  const deemedOrDispensedOrAlternativeService =
+    userCase.alternativeServiceOutcomes?.[0]?.value?.alternativeServiceType &&
+    [
+      AlternativeServiceType.DEEMED,
+      AlternativeServiceType.DISPENSED,
+      AlternativeServiceType.ALTERNATIVE_SERVICE,
+    ].includes(userCase.alternativeServiceOutcomes[0].value.alternativeServiceType)
+      ? userCase.alternativeServiceOutcomes?.[0]
+      : undefined;
 
   const isAwaitingAmendedApplicationState = userCase.state === State.AwaitingAmendedApplication;
 
@@ -295,37 +294,33 @@ const getDownloadLogic: TranslationFn = content => {
     app1OnlineServiceAppInProgress:
       content.hasServiceApplicationInProgress && content.serviceApplicationSubmittedOnline,
     app1OnlineGeneralApp: content.generalApplicationDate && content.generalApplicationSubmittedOnline,
-    hasCertificateOfBailiffServiceRefused: userCase.alternativeServiceOutcomes?.find(
-      alternativeServiceOutcome =>
-        bailiffService && alternativeServiceOutcome.value.serviceApplicationGranted === YesOrNo.NO && hasRefusalOrder
-    ),
-    hasCertificateOfDeemedOrDispensedServiceRefused: userCase.alternativeServiceOutcomes?.find(
-      alternativeServiceOutcome =>
-        deemedOrDispensedOrAlternativeService &&
-        alternativeServiceOutcome.value.serviceApplicationGranted === YesOrNo.NO &&
-        alternativeServiceOutcome.value.refusalReason === 'refusalOrderToApplicant' &&
-        hasRefusalOrder
-    ),
-    hasBailiffServiceCertificate: userCase.alternativeServiceOutcomes?.find(
-      alternativeServiceOutcome =>
-        bailiffService &&
-        alternativeServiceOutcome.value.successfulServedByBailiff === YesOrNo.NO &&
-        alternativeServiceOutcome.value.certificateOfServiceDocument?.documentType ===
-          DocumentType.CERTIFICATE_OF_SERVICE
-    ),
+    hasCertificateOfBailiffServiceRefused:
+      bailiffService &&
+      bailiffService.value.serviceApplicationGranted === YesOrNo.NO &&
+      !!findDocument(userCase, DocumentType.BAILIFF_SERVICE_REFUSED),
+    hasCertificateOfDeemedOrDispensedServiceRefused:
+      deemedOrDispensedOrAlternativeService &&
+      deemedOrDispensedOrAlternativeService.value.serviceApplicationGranted === YesOrNo.NO &&
+      deemedOrDispensedOrAlternativeService.value.refusalReason === 'refusalOrderToApplicant' &&
+      !!findDocument(
+        userCase,
+        getRefusedDocumentType(deemedOrDispensedOrAlternativeService.value.alternativeServiceType)
+      ),
+    hasBailiffServiceCertificate:
+      bailiffService &&
+      bailiffService.value.successfulServedByBailiff === YesOrNo.NO &&
+      bailiffService.value.certificateOfServiceDocument?.documentType === DocumentType.CERTIFICATE_OF_SERVICE,
     ...applicant1OrJointApplicant2,
   };
 
   const bothApplicants = {
     hasHmctsCoverSheet: !!findDocument(userCase, DocumentType.HMCTS_COVERSHEET),
-    hasCertificateOfService: userCase.alternativeServiceOutcomes?.find(
-      alternativeServiceOutcome =>
-        bailiffService && alternativeServiceOutcome.value.successfulServedByBailiff === YesOrNo.YES
-    ),
-    hasCertificateOfDeemedOrDispensedServiceGranted: userCase.alternativeServiceOutcomes?.find(
-      alternativeServiceOutcome =>
-        deemedOrDispensedService && alternativeServiceOutcome.value.serviceApplicationGranted === YesOrNo.YES
-    ),
+    hasCertificateOfService:
+      bailiffService &&
+      bailiffService.value.successfulServedByBailiff === YesOrNo.YES &&
+      bailiffService.value.certificateOfServiceDocument?.documentType === DocumentType.CERTIFICATE_OF_SERVICE,
+    hasCertificateOfDeemedOrDispensedServiceGranted:
+      deemedOrDispensedService && deemedOrDispensedService.value.serviceApplicationGranted === YesOrNo.YES,
     hasDivorceOrDissolutionApplication: !!findDocument(userCase, DocumentType.APPLICATION),
     isAosSubmitted:
       userCase.dateAosSubmitted &&
@@ -358,4 +353,17 @@ export const generateContent: TranslationFn = content => {
 export const areDownloadsAvailable = (content: CommonContent): boolean => {
   const downloadLogic = getDownloadLogic(content);
   return Object.values(downloadLogic).some(value => !!value);
+};
+
+const getRefusedDocumentType = (alternativeServiceType: AlternativeServiceType) => {
+  switch (alternativeServiceType) {
+    case AlternativeServiceType.DEEMED:
+      return DocumentType.DEEMED_SERVICE_REFUSED;
+    case AlternativeServiceType.DISPENSED:
+      return DocumentType.DISPENSE_WITH_SERVICE_REFUSED;
+    case AlternativeServiceType.ALTERNATIVE_SERVICE:
+      return DocumentType.ALTERNATIVE_SERVICE_REFUSED;
+    case AlternativeServiceType.BAILIFF:
+      return DocumentType.BAILIFF_SERVICE_REFUSED;
+  }
 };
