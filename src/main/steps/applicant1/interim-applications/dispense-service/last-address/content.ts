@@ -2,7 +2,7 @@ import { YesOrNo } from '../../../../../app/case/definition';
 import { TranslationFn } from '../../../../../app/controller/GetController';
 import { FormContent } from '../../../../../app/form/Form';
 import { isFieldFilledIn, isInvalidPostcode } from '../../../../../app/form/validation';
-import { isCountryUk, isOverseas } from '../../../../applicant1Sequence';
+import { isUkAddress } from '../../../../applicant1Sequence';
 import type { CommonContent } from '../../../../common/common.content';
 
 const addressPostcode = {
@@ -127,8 +127,10 @@ export const form: FormContent = {
       labelSize: null,
       validator: (value, formData) => {
         if (
-          !isCountryUk(formData.applicant1DispenseLivedTogetherAddressCountry) ||
-          isOverseas(formData.applicant1DispenseLivedTogetherAddressOverseas)
+          !isUkAddress(
+            formData.applicant1DispenseLivedTogetherAddressCountry,
+            formData.applicant1DispenseLivedTogetherAddressOverseas
+          )
         ) {
           return;
         }
@@ -154,8 +156,10 @@ export const form: FormContent = {
       },
       validator: (value, formData) => {
         if (
-          !isCountryUk(formData.applicant1DispenseLivedTogetherAddressCountry) ||
-          isOverseas(formData.applicant1DispenseLivedTogetherAddressOverseas)
+          !isUkAddress(
+            formData.applicant1DispenseLivedTogetherAddressCountry,
+            formData.applicant1DispenseLivedTogetherAddressOverseas
+          )
         ) {
           return;
         }

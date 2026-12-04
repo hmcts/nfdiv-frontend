@@ -2,7 +2,7 @@ import { YesOrNo } from '../../../../../app/case/definition';
 import { TranslationFn } from '../../../../../app/controller/GetController';
 import { FormContent } from '../../../../../app/form/Form';
 import { isFieldFilledIn, isInvalidPostcode } from '../../../../../app/form/validation';
-import { isCountryUk, isOverseas } from '../../../../applicant1Sequence';
+import { isUkAddress } from '../../../../applicant1Sequence';
 import { CommonContent } from '../../../../common/common.content';
 
 const en = ({ partner }: Partial<CommonContent>) => {
@@ -132,8 +132,10 @@ export const form: FormContent = {
       labelSize: null,
       validator: (value, formData) => {
         if (
-          !isCountryUk(formData.applicant1SearchGovRecordsPartnerLastKnownAddressCountry) ||
-          isOverseas(formData.applicant1SearchGovRecordsPartnerLastKnownAddressOverseas)
+          !isUkAddress(
+            formData.applicant1SearchGovRecordsPartnerLastKnownAddressCountry,
+            formData.applicant1SearchGovRecordsPartnerLastKnownAddressOverseas
+          )
         ) {
           return;
         }
@@ -159,8 +161,10 @@ export const form: FormContent = {
       },
       validator: (value, formData) => {
         if (
-          !isCountryUk(formData.applicant1SearchGovRecordsPartnerLastKnownAddressCountry) ||
-          isOverseas(formData.applicant1SearchGovRecordsPartnerLastKnownAddressOverseas)
+          !isUkAddress(
+            formData.applicant1SearchGovRecordsPartnerLastKnownAddressCountry,
+            formData.applicant1SearchGovRecordsPartnerLastKnownAddressOverseas
+          )
         ) {
           return;
         }

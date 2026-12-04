@@ -1,4 +1,4 @@
-import { isCountryUk, isOverseas } from '../../steps/applicant1Sequence';
+import { isUkAddress } from '../../steps/applicant1Sequence';
 
 import {
   hideEnterPostcode,
@@ -21,28 +21,34 @@ if (form && getById('enterPostcode')) {
   const applicant2AddressCountry = formData.get('applicant2AddressCountry');
   const applicant2AddressOverseas = formData.get('applicant2AddressOverseas');
   const applicant1DispenseLivedTogetherAddressCountry = formData.get('applicant1DispenseLivedTogetherAddressCountry');
-  const applicant1SearchGovRecordsPartnerLastKnownAddress1 = formData.get(
-    'applicant1SearchGovRecordsPartnerLastKnownAddress1'
+  const applicant1DispenseLivedTogetherAddressOverseas = formData.get('applicant1DispenseLivedTogetherAddressOverseas');
+  const applicant1SearchGovRecordsPartnerLastKnownAddressCountry = formData.get(
+    'applicant1SearchGovRecordsPartnerLastKnownAddressCountry'
+  );
+  const applicant1SearchGovRecordsPartnerLastKnownAddressOverseas = formData.get(
+    'applicant1SearchGovRecordsPartnerLastKnownAddressOverseas'
   );
   const addressCountry =
     applicant1AddressCountry ||
     applicant2AddressCountry ||
-    applicant1SearchGovRecordsPartnerLastKnownAddress1 ||
+    applicant1SearchGovRecordsPartnerLastKnownAddressCountry ||
     applicant1DispenseLivedTogetherAddressCountry;
   const hasBackendError = qsa('.govuk-error-summary').length > 1;
 
   const isSearchGovRecordsForm = getById('applicant1SearchGovRecordsPartnerLastKnownAddressDates-hint') !== null;
 
-  const addressOverseas = isOverseas(applicant1AddressOverseas) || isOverseas(applicant2AddressOverseas);
+  const addressOverseas =
+    applicant1AddressOverseas ||
+    applicant2AddressOverseas ||
+    applicant1SearchGovRecordsPartnerLastKnownAddressOverseas ||
+    applicant1DispenseLivedTogetherAddressOverseas;
 
-  if (addressOverseas || addressCountry || hasBackendError) {
+  const isAddressUk = isUkAddress(addressCountry, addressOverseas);
+
+  if (addressCountry || addressOverseas || hasBackendError) {
     hideEnterPostcode();
 
-    if (
-      addressOverseas ||
-      (addressCountry && !isCountryUk(addressCountry as string)) ||
-      (!addressCountry && hasBackendError)
-    ) {
+    if (!isAddressUk || (!addressCountry && hasBackendError)) {
       if (isSearchGovRecordsForm) {
         showUkAddressFields();
       } else {

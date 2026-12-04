@@ -399,7 +399,7 @@ export const applicant1PreSubmissionSequence: Step[] = [
   {
     url: ENTER_THEIR_ADDRESS,
     getNextStep: data =>
-      isCountryUk(data.applicant2AddressCountry) && !isOverseas(data.applicant2AddressOverseas)
+      isUkAddress(data.applicant2AddressCountry, data.applicant2AddressOverseas)
         ? OTHER_COURT_CASES
         : YOU_NEED_TO_SERVE,
   },
@@ -633,7 +633,7 @@ const hasApp1Confirmed = (data: Partial<CaseWithId>): boolean =>
   data.applicant1IConfirmPrayer === Checkbox.Checked &&
   data.applicant1StatementOfTruth === Checkbox.Checked;
 
-export const isCountryUk = (value: string | undefined): boolean => {
+export const isCountryUk = (value: string | FormDataEntryValue | undefined | null): boolean => {
   if (!value) {
     return false;
   }
@@ -655,11 +655,21 @@ export const isCountryUk = (value: string | undefined): boolean => {
     'prydainfawr',
   ];
 
-  const sanitisedCountry = value.replace(/[^a-zA-Z0-9]+/g, '').toLowerCase();
+  const sanitisedCountry = value
+    .toString()
+    .replace(/[^a-zA-Z0-9]+/g, '')
+    .toLowerCase();
 
   return ukTerms.includes(sanitisedCountry);
 };
 
 export const isOverseas = (value: YesOrNo | FormDataEntryValue | undefined | null): boolean => {
   return !!value && typeof value === 'string' && value.toLowerCase() === YesOrNo.YES.toLowerCase();
+};
+
+export const isUkAddress = (
+  countryField: string | FormDataEntryValue | undefined | null,
+  overseasField: YesOrNo | FormDataEntryValue | undefined | null
+): boolean => {
+  return isCountryUk(countryField) && !isOverseas(overseasField);
 };
