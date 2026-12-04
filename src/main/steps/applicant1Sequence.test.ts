@@ -1,6 +1,6 @@
 import { ApplicationType, YesOrNo } from '../app/case/definition';
 
-import { Step, applicant1PreSubmissionSequence, isCountryUk, isOverseas } from './applicant1Sequence';
+import { Step, applicant1PreSubmissionSequence, isCountryUk, isOverseas, isUkAddress } from './applicant1Sequence';
 import {
   ENTER_THEIR_ADDRESS,
   MONEY_PROPERTY,
@@ -69,8 +69,20 @@ describe('isCountryUk test', () => {
     expect(isCountryUk(nonUkCountry)).toBe(false);
   });
 
+  test('Country field set, Not-Formatted, Contains String type', () => {
+    expect(isCountryUk('uk' as FormDataEntryValue)).toBe(true);
+  });
+
+  test('Country field set, Not-Formatted, Contains File type', () => {
+    expect(isCountryUk(new File([] as BlobPart[], '') as FormDataEntryValue)).toBe(false);
+  });
+
   test('Undefined country', () => {
     expect(isCountryUk(undefined)).toBe(false);
+  });
+
+  test('null country', () => {
+    expect(isCountryUk(null)).toBe(false);
   });
 });
 
@@ -93,5 +105,23 @@ describe('isOverseas test', () => {
 
   test('Null overseas field', () => {
     expect(isOverseas(null)).toBe(false);
+  });
+});
+
+describe('isUkAddress test', () => {
+  test('True UK address, Overseas field set to no', () => {
+    expect(isUkAddress('United Kingdom', YesOrNo.NO)).toBe(true);
+  });
+
+  test('False UK address, Overseas field set to yes', () => {
+    expect(isUkAddress('France', YesOrNo.YES)).toBe(false);
+  });
+
+  test('False UK address, Overseas field set to no', () => {
+    expect(isUkAddress('France', YesOrNo.NO)).toBe(false);
+  });
+
+  test('True UK address, Overseas field set to yes', () => {
+    expect(isUkAddress('United Kingdom', YesOrNo.YES)).toBe(false);
   });
 });
