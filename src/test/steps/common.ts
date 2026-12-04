@@ -209,6 +209,12 @@ When('I click back', iClickBackLink);
 When('I click back and expect URL {string}', async (url: string) => {
   await iClickBackLink(url);
 });
+When(
+  'I click back and expect URL {string} with element {string}',
+  async (url: string, expectedElementSelector: string) => {
+    await iClickBackLink(url, undefined, expectedElementSelector);
+  }
+);
 
 When('I click to withdraw and expect URL {string}', async (url: string) => {
   await iClickWithdrawLink(url);

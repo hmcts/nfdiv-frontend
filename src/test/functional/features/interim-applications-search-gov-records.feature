@@ -82,6 +82,9 @@ Feature: Search gov records journey
     And I enter the dates they lived at this address
     Then I click continue and expect URL "PARTNER_ADDRESS_ADDITIONAL_ADDRESSES"
 
+    Given I click back and expect URL "PARTNER_ADDRESS_GOV_RECORDS" with element "#address1"
+    Then I click continue and expect URL "PARTNER_ADDRESS_ADDITIONAL_ADDRESSES"
+
     Given I select yes
     Then I click continue and expect URL "PARTNER_ADDRESS_ADDITIONAL_GOV_RECORDS"
 

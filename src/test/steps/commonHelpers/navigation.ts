@@ -121,8 +121,12 @@ export const setUserPathPrefix = (nextUrl: string, user?: string): InternalPageL
 export const iDontSeeABackLink = (): void => {
   iDontSeeElementInDOM(BACK_LINK_SELECTOR);
 };
-export const iClickBackLink = async (nextUrl?: string | RegExp, wait?: number): Promise<void> => {
-  await iClickToNavigate(BACK_LINK_SELECTOR, wait, nextUrl);
+export const iClickBackLink = async (
+  nextUrl?: string | RegExp,
+  wait?: number,
+  expectedElementSelector?: string
+): Promise<void> => {
+  await iClickToNavigate(BACK_LINK_SELECTOR, wait, nextUrl, undefined, expectedElementSelector);
 };
 
 export const iClickWithdrawLink = async (nextUrl?: string | RegExp, wait?: number): Promise<void> => {

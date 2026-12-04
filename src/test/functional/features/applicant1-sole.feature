@@ -203,6 +203,12 @@ Feature: Applicant 1 sole application journey
     Given I select yes
     Then I click continue and expect URL "ENTER_THEIR_ADDRESS"
 
+    Given I enter their address
+    Then I click continue and expect URL "OTHER_COURT_CASES"
+
+    Given I click back and expect URL "ENTER_THEIR_ADDRESS" with element "#address1"
+    Then I click back
+
     Given I enter their international address
     Then I click continue and expect URL "YOU_NEED_TO_SERVE"
 
