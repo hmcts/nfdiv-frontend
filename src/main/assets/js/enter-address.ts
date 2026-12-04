@@ -28,6 +28,9 @@ if (form && getById('enterPostcode')) {
   const applicant1SearchGovRecordsPartnerLastKnownAddressOverseas = formData.get(
     'applicant1SearchGovRecordsPartnerLastKnownAddressOverseas'
   );
+  const applicant1SearchGovRecordsPartnerLastKnownAddress1 = formData.get(
+    'applicant1SearchGovRecordsPartnerLastKnownAddress1'
+  );
   const addressCountry =
     applicant1AddressCountry ||
     applicant2AddressCountry ||
@@ -45,11 +48,19 @@ if (form && getById('enterPostcode')) {
 
   const isAddressUk = isUkAddress(addressCountry, addressOverseas);
 
-  if (addressCountry || addressOverseas || hasBackendError) {
+  if (addressOverseas || addressCountry || hasBackendError) {
     hideEnterPostcode();
 
-    if (!isAddressUk || (!addressCountry && hasBackendError)) {
-      isSearchGovRecordsForm ? showUkAddressFields() : showInternationalAddressFields();
+    if (!isAddressUk || ((!addressOverseas || !addressCountry) && hasBackendError)) {
+      if (isSearchGovRecordsForm) {
+        showUkAddressFields();
+      } else {
+        showInternationalAddressFields();
+      }
+    } else if (isSearchGovRecordsForm && !applicant1SearchGovRecordsPartnerLastKnownAddress1) {
+      hideUkAddressFields();
+      hideInternationalAddressFields();
+      showEnterPostcode();
     } else {
       showUkAddressFields();
     }
