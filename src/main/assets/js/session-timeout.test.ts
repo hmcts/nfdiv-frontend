@@ -174,10 +174,7 @@ describe('SessionTimeout', () => {
     sessionTimeout.scheduleNotificationPopup();
 
     // Notification should appear two minutes before session expiry.
-    jest.advanceTimersByTime(
-      sessionTimeout.sessionTimeoutInterval -
-      sessionTimeout.TIMEOUT_NOTICE
-    );
+    jest.advanceTimersByTime(sessionTimeout.sessionTimeoutInterval - sessionTimeout.TIMEOUT_NOTICE);
 
     expect(sessionTimeout.notificationPopupIsOpen).toBe(true);
     expect(popupAttributes.hidden).toBeUndefined();
@@ -185,9 +182,7 @@ describe('SessionTimeout', () => {
     // Countdown should reflect the remaining session time.
     jest.advanceTimersByTime(1000);
 
-    expect(mockCountdownTimer.innerHTML).toBe(
-      ' 1 minutes 59 seconds '
-    );
+    expect(mockCountdownTimer.innerHTML).toBe(' 1 minutes 59 seconds ');
   });
 
   it('should hide notification popup and reset its countdown', () => {
@@ -202,9 +197,7 @@ describe('SessionTimeout', () => {
     expect(sessionTimeout.notificationPopupIsOpen).toBe(false);
     expect(popupAttributes.hidden).toBe('hidden');
 
-    expect(mockCountdownTimer.innerHTML).toBe(
-      ' 2 minutes remaining '
-    );
+    expect(mockCountdownTimer.innerHTML).toBe(' 2 minutes remaining ');
   });
 
   it('should announce session timeout message in the live region', () => {
@@ -214,23 +207,16 @@ describe('SessionTimeout', () => {
 
     jest.advanceTimersByTime(100);
 
-    expect(mockLiveRegion.textContent).toBe(
-      'Session timeout. Your session is about to expire'
-    );
+    expect(mockLiveRegion.textContent).toBe('Session timeout. Your session is about to expire');
   });
 
   it('should redirect to timed out page when session expires', () => {
     // Prevent the notification from creating additional countdown timers.
-    jest.spyOn(
-      sessionTimeout,
-      'showNotificationPopup'
-    ).mockImplementation(() => {});
+    jest.spyOn(sessionTimeout, 'showNotificationPopup').mockImplementation(() => {});
 
     sessionTimeout.scheduleSignOut();
 
-    jest.advanceTimersByTime(
-      sessionTimeout.sessionTimeoutInterval
-    );
+    jest.advanceTimersByTime(sessionTimeout.sessionTimeoutInterval);
 
     expect(mockWindow.location.href).toContain('?lng=en');
   });
