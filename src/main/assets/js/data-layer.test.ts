@@ -45,17 +45,13 @@ describe('data-layer', () => {
   it.each(['en', 'cy'])('records the site language %s', language => {
     setupDOM(language);
     loadModule();
-    expect(testWindow.dataLayer).toEqual([
-      { event: 'Site language', language },
-    ]);
+    expect(testWindow.dataLayer).toEqual([{ event: 'Site language', language }]);
   });
 
   it('records an empty language when the lang attribute is absent', () => {
     document.documentElement.removeAttribute('lang');
     loadModule();
-    expect(testWindow.dataLayer).toEqual([
-      { event: 'Site language', language: '' },
-    ]);
+    expect(testWindow.dataLayer).toEqual([{ event: 'Site language', language: '' }]);
   });
 
   it('preserves existing dataLayer events', () => {
@@ -91,17 +87,13 @@ describe('data-layer', () => {
   it('records no error events when the error list is missing', () => {
     document.body.innerHTML = '<div class="govuk-error-summary"></div>';
     loadModule();
-    expect(testWindow.dataLayer).toEqual([
-      { event: 'Site language', language: 'en' },
-    ]);
+    expect(testWindow.dataLayer).toEqual([{ event: 'Site language', language: 'en' }]);
   });
 
   it('records no error events when the error list is empty', () => {
     setupDOM();
     loadModule();
-    expect(testWindow.dataLayer).toEqual([
-      { event: 'Site language', language: 'en' },
-    ]);
+    expect(testWindow.dataLayer).toEqual([{ event: 'Site language', language: 'en' }]);
   });
 
   it('extracts text from nested elements within an error link', () => {
@@ -132,7 +124,6 @@ describe('data-layer', () => {
     delete (window as unknown as { dataLayer?: Record<string, unknown>[] }).dataLayer;
     setupDOM('en', ['Enter your postcode']);
     expect(() => loadModule()).not.toThrow();
-    // The implementation creates a local array, not window.dataLayer.
     expect(testWindow.dataLayer).toBeUndefined();
   });
 });

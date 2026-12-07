@@ -24,7 +24,6 @@ describe('pdfjs viewer', () => {
   const canvas = (): HTMLCanvasElement => element('pdf-container').querySelector('canvas') as HTMLCanvasElement;
 
   const settle = async () => {
-    // The module chains a loading promise, an async load(), and page rendering.
     for (let i = 0; i < 15; i++) {
       await Promise.resolve();
     }
@@ -43,7 +42,6 @@ describe('pdfjs viewer', () => {
   };
 
   const loadViewer = async () => {
-    // Import only after the DOM and getDocument mock are configured.
     require('./pdfjs');
     await settle();
   };
@@ -52,7 +50,6 @@ describe('pdfjs viewer', () => {
     jest.resetModules();
     jest.clearAllMocks();
 
-    // resetModules invalidates the old module instance. Retrieve the fresh mock.
     getDocumentMock = require('pdfjs-dist/build/pdf.mjs').getDocument as jest.Mock;
 
     document.body.innerHTML = `
@@ -170,7 +167,6 @@ describe('pdfjs viewer', () => {
     (HTMLCanvasElement.prototype.getContext as jest.Mock).mockReturnValue(null);
     await loadViewer();
     expect(element('pdf-container').hidden).toBe(true);
-    // Current production behavior: loading is hidden despite no render.
     expect(element('loading-msg').hidden).toBe(true);
   });
 });

@@ -2,7 +2,6 @@
  * @jest-environment jsdom
  */
 
-// Mock dependencies before importing the module under test.
 jest.mock('../../steps/applicant1Sequence', () => ({
   isCountryUk: jest.fn(),
 }));

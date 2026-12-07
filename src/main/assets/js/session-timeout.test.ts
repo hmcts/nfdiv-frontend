@@ -160,7 +160,6 @@ describe('SessionTimeout', () => {
 
     sessionTimeout = loadSessionTimeout();
 
-    // Clear timers created by module-level initialisation.
     jest.clearAllTimers();
   });
 

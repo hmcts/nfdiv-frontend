@@ -134,10 +134,7 @@ describe('disable-upon-submit', () => {
     it('prevents rapid repeated clicks', () => {
       loadModule();
 
-      const events = Array.from(
-        { length: 5 },
-        () => clickButton('submit-1')
-      );
+      const events = Array.from({ length: 5 }, () => clickButton('submit-1'));
 
       expect(events[0].defaultPrevented).toBe(false);
 
