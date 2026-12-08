@@ -16,7 +16,7 @@ describe('PreIssueWithdrawPostController', () => {
     const req = mockRequest();
     const res = mockResponse();
     (res.locals as Record<string, string>).host = 'localhost';
-    (req as { path: string }).path = CHECK_ANSWERS_WITHDRAW;
+    req.url = CHECK_ANSWERS_WITHDRAW;
 
     const controller = new PreIssueWithdrawPostController(mockFormContent.fields);
     await controller.post(req, res);
@@ -31,7 +31,7 @@ describe('PreIssueWithdrawPostController', () => {
     );
     expect(res.redirect).toHaveBeenCalledWith(
       303,
-      getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}?lng=en`)
+      getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}`, 'test-id-token')
     );
   });
 });

@@ -5,7 +5,7 @@ import { set } from 'lodash';
 
 import { mockRequest } from '../../../test/unit/utils/mockRequest';
 import { mockResponse } from '../../../test/unit/utils/mockResponse';
-import { FormContent } from '../../app/form/Form';
+import { SupportedLanguages } from '../../modules/i18n';
 import * as steps from '../../steps';
 import {
   DRAFT_SAVE_AND_SIGN_OUT,
@@ -22,9 +22,11 @@ import {
   Gender,
   State,
 } from '../case/definition';
+import { FormContent } from '../form/Form';
 import { isPhoneNoValid } from '../form/validation';
 
 import { PostController } from './PostController';
+import { SIGN_OUT_REDIRECT_LANG_COOKIE, SIGN_OUT_REDIRECT_TARGET_COOKIE } from './signout';
 
 import Mock = jest.Mock;
 
@@ -33,7 +35,7 @@ set(config, 'services.idam.systemPassword', 'DUMMY_VALUE_REPLACE');
 const getNextStepUrlMock = jest.spyOn(steps, 'getNextStepUrl');
 
 describe('PostController', () => {
-  const saveAndSignOutRedirect = getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}?lng=en`);
+  const saveAndSignOutRedirect = getEndIdamSessionUrl(`https://localhost${SAVE_AND_SIGN_OUT}`, 'test-id-token');
 
   afterEach(() => {
     getNextStepUrlMock.mockClear();
@@ -238,7 +240,12 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', { gender: 'female' }, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       DRAFT_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
@@ -257,7 +264,12 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', { gender: 'female' }, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
@@ -308,7 +320,12 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', {}, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       DRAFT_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
@@ -337,7 +354,12 @@ describe('PostController', () => {
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith('1234', {}, CITIZEN_SAVE_AND_CLOSE);
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
@@ -349,7 +371,7 @@ describe('PostController', () => {
     const body = { gender: Gender.FEMALE, saveAndSignOut: true };
     const controller = new PostController(mockFormContent.fields);
 
-    const req = mockRequest({ body, session: { user: { email: 'test@example.com' } } });
+    const req = mockRequest({ body, session: { user: { email: 'test@example.com', idToken: 'test-id-token' } } });
     (req.locals.api.triggerEvent as jest.Mock).mockRejectedValue('Error saving');
     const res = mockResponse();
     await controller.post(req, res);
@@ -368,7 +390,11 @@ describe('PostController', () => {
     const body = { gender: Gender.FEMALE, saveAndSignOut: true };
     const controller = new PostController(mockFormContent.fields);
 
-    const req = mockRequest({ body, userCase, session: { user: { email: 'test@example.com' } } });
+    const req = mockRequest({
+      body,
+      userCase,
+      session: { user: { email: 'test@example.com', idToken: 'test-id-token' } },
+    });
     (req.locals.api.triggerEvent as jest.Mock).mockRejectedValue('Error saving');
     const res = mockResponse();
     await controller.post(req, res);
@@ -380,7 +406,12 @@ describe('PostController', () => {
     );
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       DRAFT_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
@@ -392,7 +423,11 @@ describe('PostController', () => {
     const body = { gender: Gender.FEMALE, saveAndSignOut: true };
     const controller = new PostController(mockFormContent.fields);
 
-    const req = mockRequest({ body, userCase, session: { user: { email: 'test@example.com' } } });
+    const req = mockRequest({
+      body,
+      userCase,
+      session: { user: { email: 'test@example.com', idToken: 'test-id-token' } },
+    });
     (req.locals.api.triggerEvent as jest.Mock).mockRejectedValue('Error saving');
     const res = mockResponse();
     await controller.post(req, res);
@@ -404,7 +439,12 @@ describe('PostController', () => {
     );
 
     expect(res.cookie).toHaveBeenCalledWith(
-      'nfdiv-signout-target',
+      SIGN_OUT_REDIRECT_LANG_COOKIE,
+      SupportedLanguages.En,
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      SIGN_OUT_REDIRECT_TARGET_COOKIE,
       REQUEST_FOR_INFORMATION_SAVE_AND_SIGN_OUT,
       expect.objectContaining({ httpOnly: true, sameSite: 'lax' })
     );
