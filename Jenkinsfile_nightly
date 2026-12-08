@@ -19,11 +19,6 @@ def component = "frontend"
 
 env.ENVIRONMENT = new Environment(env).nonProdName
 
-// SAUCELABS config - configured on Jenkins
-env.SAUCE_USERNAME = 'username'
-env.SAUCE_ACCESS_KEY = 'privatekey'
-env.SAUCE_TUNNEL_IDENTIFIER = 'reformtunnel'
-
 def yarnBuilder = new uk.gov.hmcts.contino.YarnBuilder(this)
 
 static Map<String, Object> secret(String secretName, String envVariable) {
@@ -53,14 +48,14 @@ def pipelineConf = new AppPipelineConfig()
 pipelineConf.vaultSecrets = secrets
 
 withNightlyPipeline(type, product, component) {
-  //enableCrossBrowserTest()
+  enableCrossBrowserTest()
   enableFullFunctionalTest()
   loadVaultSecrets(secrets)
   enableFortifyScan()
 
   before('crossBrowserTest') {
     sh './src/test/setup-web-browsers.sh'
-    yarnBuilder.smokeTest()
+    sh 'yarn test:crossbrowser:nightly'
   }
 
   afterAlways('crossBrowserTest') {

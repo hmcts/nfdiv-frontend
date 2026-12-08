@@ -4,54 +4,23 @@ import { config as testConfig } from '../config';
 
 setHeadlessWhen(testConfig.TestHeadlessBrowser);
 
-let helpers = {};
-let plugins = {};
-if (process.env.SAUCE === 'true') {
-  helpers = {
-    WebDriver: {
-      url: testConfig.TEST_URL,
-      browser: 'MicrosoftEdge',
-      waitForTimeout: testConfig.WaitForTimeout,
-      keepCookies: true,
-      capabilities: {
-        browserName: 'MicrosoftEdge',
-        browserVersion: '102',
-        platformName: 'Windows 10',
-        'sauce:options': {
-          idleTimeout: 300,
-          tunnelIdentifier: process.env.SAUCE_TUNNEL_IDENTIFIER || 'reformtunnel',
-          name: 'No fault divorce - Windows 10 Edge latest',
-          tags: ['NF_divorce'],
-        },
-      },
-    },
-  };
-  plugins = {
-    wdio: {
-      enabled: true,
-      services: ['sauce'],
-      host: process.env.SAUCE_HOST || 'ondemand.eu-central-1.saucelabs.com',
-      user: process.env.SAUCE_USERNAME,
-      key: process.env.SAUCE_ACCESS_KEY,
-      region: 'eu',
-      acceptSslCerts: true,
-    },
-  };
-} else {
-  helpers = testConfig.helpers;
-}
+const selectedBrowser = process.env.CROSS_BROWSER;
+const configuredBrowsers =
+  selectedBrowser && ['chromium', 'firefox', 'webkit'].includes(selectedBrowser)
+    ? [{ browser: selectedBrowser as 'chromium' | 'firefox' | 'webkit' }]
+    : [{ browser: 'chromium' }, { browser: 'webkit' }, { browser: 'firefox' }];
 
 export const config: CodeceptJS.Config = {
   name: 'nfdiv-frontend-cross-browser',
   gherkin: testConfig.Gherkin,
   output: '../../../functional-output/crossbrowser/reports',
-  helpers,
+  helpers: testConfig.helpers,
   multiple: {
     crossBrowser: {
       // chromium = Google Chrome, Microsoft Edge, Android, Opera, Brave, Vivaldi etc.
       // webkit = Safari, iOS, Smart TVs, Games consoles etc.
       // firefox = Firefox :P
-      browsers: [{ browser: 'chromium' }, { browser: 'webkit' }, { browser: 'firefox' }],
+      browsers: configuredBrowsers,
     },
   },
   bootstrap: testConfig.bootstrap,
@@ -73,7 +42,6 @@ export const config: CodeceptJS.Config = {
     screenshotOnFail: {
       enabled: true,
     },
-    ...plugins,
   },
   mocha: {
     reporterOptions: {
