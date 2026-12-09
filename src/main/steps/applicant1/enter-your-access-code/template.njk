@@ -14,7 +14,10 @@
           href: "/logout" if isLoggedIn else "/login",
           text: signOut if isLoggedIn else signIn
         }
-      ]
+      ],
+      attributes: {
+        id: "nfdServiceNavigation"
+      }
     }) }}
   </header>
 {% endblock %}

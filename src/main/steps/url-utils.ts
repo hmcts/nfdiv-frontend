@@ -1,3 +1,5 @@
+import { camelCase } from 'lodash';
+
 import {
   ACCESSIBILITY_STATEMENT_URL,
   APPLICANT_2,
@@ -62,3 +64,7 @@ export const jurisdictionUrls: PageLink[] = [
   LIVING_ENGLAND_WALES_SIX_MONTHS,
   RESIDUAL_JURISDICTION,
 ];
+
+export const getPageTitleIdFromUrl = (path: PageLink): string => {
+  return `${camelCase(path)}Title`;
+};
