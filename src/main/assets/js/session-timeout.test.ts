@@ -122,39 +122,27 @@ describe('SessionTimeout', () => {
     });
 
     it('uses twenty minutes as the default timeout', () => {
-      expect(sessionTimeout.sessionTimeoutInterval).toBe(
-        TWENTY_MINUTES
-      );
+      expect(sessionTimeout.sessionTimeoutInterval).toBe(TWENTY_MINUTES);
     });
   });
 
   describe('scheduleSignOut', () => {
     it('schedules the timeout notification', () => {
-      const popupSpy = jest.spyOn(
-        sessionTimeout,
-        'showNotificationPopup'
-      );
+      const popupSpy = jest.spyOn(sessionTimeout, 'showNotificationPopup');
 
       sessionTimeout.scheduleSignOut();
 
-      jest.advanceTimersByTime(
-        TWENTY_MINUTES - TWO_MINUTES
-      );
+      jest.advanceTimersByTime(TWENTY_MINUTES - TWO_MINUTES);
 
       expect(popupSpy).toHaveBeenCalledWith(true);
     });
 
     it('does not display the popup before the notification time', () => {
-      const popupSpy = jest.spyOn(
-        sessionTimeout,
-        'showNotificationPopup'
-      );
+      const popupSpy = jest.spyOn(sessionTimeout, 'showNotificationPopup');
 
       sessionTimeout.scheduleSignOut();
 
-      jest.advanceTimersByTime(
-        TWENTY_MINUTES - TWO_MINUTES - 1000
-      );
+      jest.advanceTimersByTime(TWENTY_MINUTES - TWO_MINUTES - 1000);
 
       expect(popupSpy).not.toHaveBeenCalled();
     });
@@ -164,9 +152,7 @@ describe('SessionTimeout', () => {
     it('removes the hidden attribute when opening', () => {
       sessionTimeout.showNotificationPopup(true);
 
-      expect(
-        sessionTimeout.notificationPopup?.hasAttribute('hidden')
-      ).toBe(false);
+      expect(sessionTimeout.notificationPopup?.hasAttribute('hidden')).toBe(false);
 
       expect(sessionTimeout.notificationPopupIsOpen).toBe(true);
     });
@@ -175,18 +161,13 @@ describe('SessionTimeout', () => {
       sessionTimeout.showNotificationPopup(true);
       sessionTimeout.showNotificationPopup(false);
 
-      expect(
-        sessionTimeout.notificationPopup?.getAttribute('hidden')
-      ).toBe('hidden');
+      expect(sessionTimeout.notificationPopup?.getAttribute('hidden')).toBe('hidden');
 
       expect(sessionTimeout.notificationPopupIsOpen).toBe(false);
     });
 
     it('starts the countdown when opening', () => {
-      const countdownSpy = jest.spyOn(
-        sessionTimeout,
-        'startCountdown'
-      );
+      const countdownSpy = jest.spyOn(sessionTimeout, 'startCountdown');
 
       sessionTimeout.showNotificationPopup(true);
 
@@ -194,10 +175,7 @@ describe('SessionTimeout', () => {
     });
 
     it('starts screen reader announcements when opening', () => {
-      const announcementSpy = jest.spyOn(
-        sessionTimeout,
-        'startRepeatedAnnouncements'
-      );
+      const announcementSpy = jest.spyOn(sessionTimeout, 'startRepeatedAnnouncements');
 
       sessionTimeout.showNotificationPopup(true);
 
@@ -205,10 +183,7 @@ describe('SessionTimeout', () => {
     });
 
     it('stops announcements when closing', () => {
-      const stopSpy = jest.spyOn(
-        sessionTimeout,
-        'stopRepeatedAnnouncements'
-      );
+      const stopSpy = jest.spyOn(sessionTimeout, 'stopRepeatedAnnouncements');
 
       sessionTimeout.showNotificationPopup(false);
 
@@ -222,9 +197,7 @@ describe('SessionTimeout', () => {
 
       jest.advanceTimersByTime(1000);
 
-      expect(sessionTimeout.countdownTimer?.textContent).toBe(
-        ' 1 minutes 59 seconds '
-      );
+      expect(sessionTimeout.countdownTimer?.textContent).toBe(' 1 minutes 59 seconds ');
     });
 
     it('updates the countdown after thirty seconds', () => {
@@ -232,9 +205,7 @@ describe('SessionTimeout', () => {
 
       jest.advanceTimersByTime(30_000);
 
-      expect(sessionTimeout.countdownTimer?.textContent).toBe(
-        ' 1 minutes 30 seconds '
-      );
+      expect(sessionTimeout.countdownTimer?.textContent).toBe(' 1 minutes 30 seconds ');
     });
 
     it('displays seconds only when less than one minute remains', () => {
@@ -242,9 +213,7 @@ describe('SessionTimeout', () => {
 
       jest.advanceTimersByTime(90_000);
 
-      expect(sessionTimeout.countdownTimer?.textContent).toBe(
-        ' 30 seconds '
-      );
+      expect(sessionTimeout.countdownTimer?.textContent).toBe(' 30 seconds ');
     });
 
     it('clears the countdown and restores the default text', () => {
@@ -254,9 +223,7 @@ describe('SessionTimeout', () => {
 
       sessionTimeout.clearCountdown();
 
-      expect(sessionTimeout.countdownTimer?.textContent).toBe(
-        ' 2 minutes '
-      );
+      expect(sessionTimeout.countdownTimer?.textContent).toBe(' 2 minutes ');
     });
 
     it('does not update the countdown after it is cleared', () => {
@@ -268,43 +235,31 @@ describe('SessionTimeout', () => {
 
       jest.advanceTimersByTime(10_000);
 
-      expect(sessionTimeout.countdownTimer?.textContent).toBe(
-        ' 2 minutes '
-      );
+      expect(sessionTimeout.countdownTimer?.textContent).toBe(' 2 minutes ');
     });
   });
 
   describe('convertToHumanReadableText', () => {
     it('returns the default text for two minutes', () => {
-      expect(
-        sessionTimeout.convertToHumanReadableText(120_000)
-      ).toBe(' 2 minutes ');
+      expect(sessionTimeout.convertToHumanReadableText(120_000)).toBe(' 2 minutes ');
     });
 
     it('returns minutes and seconds', () => {
-      expect(
-        sessionTimeout.convertToHumanReadableText(90_000)
-      ).toBe(' 1 minutes 30 seconds ');
+      expect(sessionTimeout.convertToHumanReadableText(90_000)).toBe(' 1 minutes 30 seconds ');
     });
 
     it('returns seconds only for less than one minute', () => {
-      expect(
-        sessionTimeout.convertToHumanReadableText(45_000)
-      ).toBe(' 45 seconds ');
+      expect(sessionTimeout.convertToHumanReadableText(45_000)).toBe(' 45 seconds ');
     });
 
     it('returns zero seconds when countdown reaches zero', () => {
-      expect(
-        sessionTimeout.convertToHumanReadableText(0)
-      ).toBe(' 0 seconds ');
+      expect(sessionTimeout.convertToHumanReadableText(0)).toBe(' 0 seconds ');
     });
 
     it('returns an empty string when countdown element is missing', () => {
       sessionTimeout.countdownTimer = null;
 
-      expect(
-        sessionTimeout.convertToHumanReadableText(60_000)
-      ).toBe('');
+      expect(sessionTimeout.convertToHumanReadableText(60_000)).toBe('');
     });
   });
 
@@ -327,9 +282,7 @@ describe('SessionTimeout', () => {
 
       document.dispatchEvent(event);
 
-      expect(document.activeElement?.id).toBe(
-        'timeout-signout-link'
-      );
+      expect(document.activeElement?.id).toBe('timeout-signout-link');
 
       expect(event.defaultPrevented).toBe(true);
     });
@@ -337,9 +290,7 @@ describe('SessionTimeout', () => {
     it('moves focus back to the modal on Tab', () => {
       sessionTimeout.showNotificationPopup(true);
 
-      const signoutLink = document.getElementById(
-        'timeout-signout-link'
-      );
+      const signoutLink = document.getElementById('timeout-signout-link');
 
       signoutLink?.focus();
 
@@ -383,8 +334,7 @@ describe('SessionTimeout', () => {
 
     it('clears the live region before announcing', () => {
       if (sessionTimeout.liveTimeoutRegion) {
-        sessionTimeout.liveTimeoutRegion.textContent =
-          'Previous announcement';
+        sessionTimeout.liveTimeoutRegion.textContent = 'Previous announcement';
       }
 
       sessionTimeout.announceTimeoutMessage();
@@ -409,10 +359,7 @@ describe('SessionTimeout', () => {
     });
 
     it('repeats announcements every thirty seconds', () => {
-      const announcementSpy = jest.spyOn(
-        sessionTimeout,
-        'announceTimeoutMessage'
-      );
+      const announcementSpy = jest.spyOn(sessionTimeout, 'announceTimeoutMessage');
 
       sessionTimeout.notificationPopupIsOpen = true;
 
@@ -424,10 +371,7 @@ describe('SessionTimeout', () => {
     });
 
     it('does not repeat announcements when popup is closed', () => {
-      const announcementSpy = jest.spyOn(
-        sessionTimeout,
-        'announceTimeoutMessage'
-      );
+      const announcementSpy = jest.spyOn(sessionTimeout, 'announceTimeoutMessage');
 
       sessionTimeout.notificationPopupIsOpen = false;
 
@@ -439,10 +383,7 @@ describe('SessionTimeout', () => {
     });
 
     it('stops repeated announcements', () => {
-      const announcementSpy = jest.spyOn(
-        sessionTimeout,
-        'announceTimeoutMessage'
-      );
+      const announcementSpy = jest.spyOn(sessionTimeout, 'announceTimeoutMessage');
 
       sessionTimeout.notificationPopupIsOpen = true;
 
@@ -470,16 +411,11 @@ describe('SessionTimeout', () => {
 
       expect(sessionTimeout.notificationPopupIsOpen).toBe(false);
 
-      expect(
-        sessionTimeout.notificationPopup?.hasAttribute('hidden')
-      ).toBe(true);
+      expect(sessionTimeout.notificationPopup?.hasAttribute('hidden')).toBe(true);
     });
 
     it('resets the session timeout when the popup is closed', () => {
-      const scheduleSpy = jest.spyOn(
-        sessionTimeout,
-        'scheduleSignOut'
-      );
+      const scheduleSpy = jest.spyOn(sessionTimeout, 'scheduleSignOut');
 
       sessionTimeout.schedule();
 
@@ -499,9 +435,7 @@ describe('SessionTimeout', () => {
 
       sessionTimeout.popupCloseBtn?.click();
 
-      expect(sessionTimeout.countdownTimer?.textContent).toBe(
-        ' 2 minutes '
-      );
+      expect(sessionTimeout.countdownTimer?.textContent).toBe(' 2 minutes ');
     });
   });
 
@@ -527,10 +461,7 @@ describe('SessionTimeout', () => {
     });
 
     it('reschedules sign-out after successful activity ping', async () => {
-      const scheduleSpy = jest.spyOn(
-        sessionTimeout,
-        'scheduleSignOut'
-      );
+      const scheduleSpy = jest.spyOn(sessionTimeout, 'scheduleSignOut');
 
       const handler = sessionTimeout.pingUserActive();
 
@@ -546,9 +477,7 @@ describe('SessionTimeout', () => {
     it('sends form data to the current page', async () => {
       // jsdom does not implement full navigation.
       // Suppress its navigation error during this test.
-      const consoleErrorSpy = jest
-        .spyOn(console, 'error')
-        .mockImplementation(() => undefined);
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
       await sessionTimeout.saveSessionAndRedirect();
 
@@ -566,9 +495,7 @@ describe('SessionTimeout', () => {
     });
 
     it('adds saveBeforeSessionTimeout to the submitted form', async () => {
-      const consoleErrorSpy = jest
-        .spyOn(console, 'error')
-        .mockImplementation(() => undefined);
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
       await sessionTimeout.saveSessionAndRedirect();
 
@@ -576,17 +503,13 @@ describe('SessionTimeout', () => {
         body: URLSearchParams;
       };
 
-      expect(
-        requestOptions.body.get('saveBeforeSessionTimeout')
-      ).toBe('true');
+      expect(requestOptions.body.get('saveBeforeSessionTimeout')).toBe('true');
 
       consoleErrorSpy.mockRestore();
     });
 
     it('does not submit a form when no form exists', async () => {
-      const consoleErrorSpy = jest
-        .spyOn(console, 'error')
-        .mockImplementation(() => undefined);
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
       sessionTimeout.form = null;
 
@@ -600,37 +523,25 @@ describe('SessionTimeout', () => {
 
   describe('getSessionTimeoutInterval', () => {
     it('returns twenty minutes for a normal application page', () => {
-      expect(sessionTimeout.getSessionTimeoutInterval()).toBe(
-        TWENTY_MINUTES
-      );
+      expect(sessionTimeout.getSessionTimeoutInterval()).toBe(TWENTY_MINUTES);
     });
 
     it('returns twelve hours for the webchat page', () => {
       window.history.replaceState({}, '', '/webchat');
 
-      expect(sessionTimeout.getSessionTimeoutInterval()).toBe(
-        TWELVE_HOURS
-      );
+      expect(sessionTimeout.getSessionTimeoutInterval()).toBe(TWELVE_HOURS);
     });
 
     it('returns twelve hours for the timed-out page', () => {
       window.history.replaceState({}, '', '/timed-out');
 
-      expect(sessionTimeout.getSessionTimeoutInterval()).toBe(
-        TWELVE_HOURS
-      );
+      expect(sessionTimeout.getSessionTimeoutInterval()).toBe(TWELVE_HOURS);
     });
 
     it('ignores the timeout query parameter outside development', () => {
-      window.history.replaceState(
-        {},
-        '',
-        '/application?timeout=5000'
-      );
+      window.history.replaceState({}, '', '/application?timeout=5000');
 
-      expect(sessionTimeout.getSessionTimeoutInterval()).toBe(
-        TWENTY_MINUTES
-      );
+      expect(sessionTimeout.getSessionTimeoutInterval()).toBe(TWENTY_MINUTES);
     });
   });
 });
