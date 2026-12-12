@@ -4,7 +4,7 @@ import { YesOrNo } from '../../../../../app/case/definition';
 import { TranslationFn } from '../../../../../app/controller/GetController';
 import { FormContent, FormFieldsFn } from '../../../../../app/form/Form';
 import { hasValueChanged, isFieldFilledIn, isInvalidPostcode } from '../../../../../app/form/validation';
-import { isCountryUk } from '../../../../applicant1Sequence';
+import { isUkAddress } from '../../../../applicant1Sequence';
 import { CommonContent } from '../../../../common/common.content';
 import { getAddressFieldNames } from '../../../../common/content.utils';
 import { generateContent as enterTheirAddressContent } from '../../../enter-their-address/content';
@@ -110,7 +110,12 @@ export const form: FormContent = {
       label: l => l.town,
       labelSize: null,
       validator: (value, formData) => {
-        if (!isCountryUk(formData.applicant1NoResponsePartnerAddressCountry)) {
+        if (
+          !isUkAddress(
+            formData.applicant1NoResponsePartnerAddressCountry,
+            formData.applicant1NoResponsePartnerAddressOverseas
+          )
+        ) {
           return;
         }
         return isFieldFilledIn(value);
@@ -134,7 +139,12 @@ export const form: FormContent = {
         maxLength: 14,
       },
       validator: (value, formData) => {
-        if (!isCountryUk(formData.applicant1NoResponsePartnerAddressCountry)) {
+        if (
+          !isUkAddress(
+            formData.applicant1NoResponsePartnerAddressCountry,
+            formData.applicant1NoResponsePartnerAddressOverseas
+          )
+        ) {
           return;
         }
         return isInvalidPostcode(value);
