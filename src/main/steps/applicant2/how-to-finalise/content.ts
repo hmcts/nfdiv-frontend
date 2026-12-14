@@ -12,6 +12,7 @@ export const form: FormContent = {
   fields: {
     applicant2IntendsToSwitchToSole: {
       type: 'checkboxes',
+      label: l => l.confirmIntendToSwitchToSoleFo,
       labelHidden: true,
       values: [
         {

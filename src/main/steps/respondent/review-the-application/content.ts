@@ -11,6 +11,7 @@ export const form: FormContent = {
     return {
       confirmReadPetition: {
         type: 'checkboxes',
+        label: l => l.confirmReadPetition,
         labelHidden: true,
         values: [
           {

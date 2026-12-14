@@ -81,6 +81,8 @@ export const form: FormContent = {
     applicant1DoesNotKnowApplicant2EmailAddress: {
       type: 'checkboxes',
       hidden: isApplicant2EmailUpdatePossible(userCase),
+      label: l => l.applicant1DoesNotKnowApplicant2EmailAddress,
+      labelHidden: true,
       values: [
         {
           name: 'applicant1DoesNotKnowApplicant2EmailAddress',

@@ -59,6 +59,7 @@ export const form: FormContent = {
   fields: {
     iWantToHavePapersServedAnotherWay: {
       type: 'checkboxes',
+      label: l => l.iWantToHavePapersServedAnotherWay,
       labelHidden: true,
       values: [
         {

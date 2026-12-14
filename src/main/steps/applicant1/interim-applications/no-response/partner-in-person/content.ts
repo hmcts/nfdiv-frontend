@@ -150,6 +150,7 @@ export const form: FormContent = {
             applicant1NoResponseRespondentAddressInEnglandWales: {
               id: 'respondentAddressInEnglandWales',
               type: 'checkboxes',
+              label: l => l.respondentAddressInEnglandWales,
               labelHidden: true,
               values: [
                 {

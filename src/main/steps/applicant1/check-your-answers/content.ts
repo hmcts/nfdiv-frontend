@@ -1218,6 +1218,7 @@ export const form: FormContent = {
           },
           applicant1StatementOfTruth: {
             type: 'checkboxes',
+            label: l => l.confirmApplicationIsTrue,
             labelHidden: true,
             values: [
               {
