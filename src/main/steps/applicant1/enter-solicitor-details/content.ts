@@ -1,7 +1,7 @@
 import { YesOrNo } from '../../../app/case/definition';
 import { TranslationFn } from '../../../app/controller/GetController';
 import { FormContent } from '../../../app/form/Form';
-import { isEmailValid } from '../../../app/form/validation';
+import { isEmailValid, isFieldFilledIn } from '../../../app/form/validation';
 import { defaultYesOrNoRadioAnswers } from '../../common/input-labels.content';
 
 const en = ({ partner, isDivorce }) => ({
@@ -10,8 +10,6 @@ const en = ({ partner, isDivorce }) => ({
     isDivorce ? 'divorce application' : 'application to end your civil partnership'
   } will then be ‘served’ (sent) to them.`,
   line2: `If you need to get their solicitor’s details then you can save and sign out and return to this application when you have them. It’s particularly important to get their details if your ${partner} has asked you to provide them to the court.`,
-  line3:
-    'If it’s too difficult or unsafe to get their solicitor’s details then you can continue without providing them.',
   solicitorName: 'Solicitor name',
   solicitorNameHint: 'The name of the individual solicitor who will be dealing with the case',
   solicitorEmailAddress: 'Solicitor email address',
@@ -32,6 +30,24 @@ const en = ({ partner, isDivorce }) => ({
     applicant2SolicitorEmail: {
       invalid: 'You have entered the email address in the wrong format. Check it and enter it again.',
     },
+    applicant2SolicitorName: {
+      required: 'You have not entered solicitor name. Enter it before continuing.',
+    },
+    applicant2SolicitorFirmName: {
+      required: 'You have not entered solicitor firm name. Enter it before continuing.',
+    },
+    applicant2SolicitorAddress1: {
+      required: "You have not entered first line of solicitor's firm address. Enter it before continuing.",
+    },
+    applicant2SolicitorAddressTown: {
+      required: 'You have not entered solicitor town. Enter it before continuing.',
+    },
+    applicant2SolicitorAddressPostcode: {
+      required: 'You have not entered solicitor postcode. Enter it before continuing.',
+    },
+    applicant2SolicitorAddressCountry: {
+      required: 'You have not entered solicitor country. Enter it before continuing.',
+    },
   },
 });
 
@@ -42,8 +58,6 @@ const cy: typeof en = ({ partner, isDivorce }) => ({
   } yn cael ei ‘gyflwyno’ (ei anfon) atynt. `,
   line2: `Os oes arnoch angen cael manylion ei gyfreithiwr, yna gallwch gadw’r cais hwn, allgofnodi a dychwelyd i’r cais pan fydd y manylion gennych.
   Mae’n bwysig eich bod yn cael eu manylion os yw eich ${partner} wedi gofyn i chi eu darparu i’r llys.`,
-  line3:
-    'Os yw’n rhy anodd neu os nad yw’n ddiogel i gael manylion eu cyfreithiwr, yna gallwch barhau heb eu darparu. ',
   solicitorName: 'Enw’r cyfreithiwr',
   solicitorNameHint: 'Enw’r cyfreithiwr unigol a fydd yn delio â’r achos ',
   solicitorEmailAddress: 'Cyfeiriad e-bost y cyfreithiwr',
@@ -65,6 +79,24 @@ const cy: typeof en = ({ partner, isDivorce }) => ({
       invalid:
         'Rydych wedi nodi’r cyfeiriad e-bost yn y fformat anghywir. Gwiriwch y cyfeiriad e-bost a theipiwch ef eto.',
     },
+    applicant2SolicitorName: {
+      required: 'You have not entered solicitor name. Enter it before continuing.',
+    },
+    applicant2SolicitorFirmName: {
+      required: 'You have not entered solicitor firm name. Enter it before continuing.',
+    },
+    applicant2SolicitorAddress1: {
+      required: "You have not entered first line of solicitor's firm address. Enter it before continuing.",
+    },
+    applicant2SolicitorAddressTown: {
+      required: 'You have not entered solicitor town. Enter it before continuing.',
+    },
+    applicant2SolicitorAddressPostcode: {
+      required: 'You have not entered solicitor postcode. Enter it before continuing.',
+    },
+    applicant2SolicitorAddressCountry: {
+      required: 'You have not entered solicitor country. Enter it before continuing.',
+    },
   },
 });
 
@@ -75,6 +107,7 @@ export const form: FormContent = {
       label: l => l.solicitorName,
       hint: l => l.solicitorNameHint,
       classes: 'govuk-input--width-20',
+      validator: value => isFieldFilledIn(value),
     },
     applicant2SolicitorEmail: {
       type: 'text',
@@ -92,11 +125,13 @@ export const form: FormContent = {
       label: l => l.solicitorFirmName,
       hint: l => l.solicitorFirmNameHint,
       classes: 'govuk-input--width-20',
+      validator: value => isFieldFilledIn(value),
     },
     applicant2SolicitorAddress1: {
       type: 'text',
       classes: 'govuk-label',
       label: l => l.addressLine1,
+      validator: value => isFieldFilledIn(value),
     },
     applicant2SolicitorAddress2: {
       id: 'address2',
@@ -115,6 +150,7 @@ export const form: FormContent = {
       type: 'text',
       classes: 'govuk-label govuk-!-width-two-thirds',
       label: l => l.town,
+      validator: value => isFieldFilledIn(value),
     },
     applicant2SolicitorAddressCounty: {
       id: 'addressCounty',
@@ -130,12 +166,14 @@ export const form: FormContent = {
       attributes: {
         maxLength: 14,
       },
+      validator: value => isFieldFilledIn(value),
     },
     applicant2SolicitorAddressCountry: {
       id: 'addressCountry',
       type: 'text',
       classes: 'govuk-label govuk-!-width-two-thirds',
       label: l => l.country,
+      validator: value => isFieldFilledIn(value),
     },
     applicant2SolicitorAddressOverseas: {
       id: 'solicitorAddressOverseas',
@@ -146,6 +184,7 @@ export const form: FormContent = {
         { label: l => l[YesOrNo.YES], value: YesOrNo.YES },
         { label: l => l[YesOrNo.NO], value: YesOrNo.NO },
       ],
+      validator: value => isFieldFilledIn(value),
     },
   },
   submit: {
