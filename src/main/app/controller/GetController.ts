@@ -7,6 +7,7 @@ import { CommonContent, generateCommonContent } from '../../steps/common/common.
 import { DivorceOrDissolution } from '../case/definition';
 
 import { AppRequest } from './AppRequest';
+import { SIGN_OUT_REDIRECT_LANG_COOKIE } from './signout';
 
 export type PageContent = Record<string, unknown>;
 export type TranslationFn = (content: CommonContent) => PageContent;
@@ -25,7 +26,14 @@ export class GetController {
       return;
     }
 
-    const language = (req.session?.lang as SupportedLanguages) || res.locals['lang'];
+    const language =
+      (req.cookies?.[SIGN_OUT_REDIRECT_LANG_COOKIE] as SupportedLanguages) ||
+      (req.session?.lang as SupportedLanguages) ||
+      res.locals['lang'];
+    if (req.cookies[SIGN_OUT_REDIRECT_LANG_COOKIE]) {
+      res.clearCookie(SIGN_OUT_REDIRECT_LANG_COOKIE);
+    }
+
     const sessionErrors = req.session?.errors || [];
 
     if (req.session?.errors) {

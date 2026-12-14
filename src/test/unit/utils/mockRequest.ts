@@ -33,6 +33,7 @@ export const mockRequest = ({
       user: {
         id: '123456',
         accessToken: 'mock-user-access-token',
+        idToken: 'test-id-token',
         name: 'test',
         givenName: 'First name',
         familyName: 'Last name',
@@ -62,7 +63,9 @@ export const mockRequest = ({
       },
     },
     cookies,
-    path: '/request',
+    get path() {
+      return this.url.split(/[?#]/, 1)[0];
+    },
     url: '/request',
     originalUrl: '/request',
     logout: jest.fn(),
@@ -99,6 +102,7 @@ export const mockRequestApp2 = ({
       user: {
         id: '123456',
         accessToken: 'mock-user-access-token',
+        idToken: 'test-id-token',
         name: 'test',
         givenName: 'First name',
         familyName: 'Last name',
