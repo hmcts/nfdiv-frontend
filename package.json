@@ -65,7 +65,7 @@
     "@types/multer": "2.2.0",
     "@types/negotiator": "0.6.5",
     "@types/node": "22.20.7",
-    "@types/nunjucks": "3.2.6",
+    "@types/nunjucks": "3.2.7",
     "@types/require-directory": "2.1.7",
     "@types/serve-favicon": "2.5.7",
     "@types/session-file-store": "1.2.6",
