@@ -80,22 +80,22 @@ const cy: typeof en = ({ partner, isDivorce }) => ({
         'Rydych wedi nodi’r cyfeiriad e-bost yn y fformat anghywir. Gwiriwch y cyfeiriad e-bost a theipiwch ef eto.',
     },
     applicant2SolicitorName: {
-      required: 'You have not entered solicitor name. Enter it before continuing.',
+      required: 'Nid ydych wedi nodi enw’r cyfreithiwr. Nodwch ef cyn parhau.',
     },
     applicant2SolicitorFirmName: {
-      required: 'You have not entered solicitor firm name. Enter it before continuing.',
+      required: 'Nid ydych wedi nodi enw cwmni’r cyfreithiwr. Nodwch ef cyn parhau.',
     },
     applicant2SolicitorAddress1: {
-      required: "You have not entered first line of solicitor's firm address. Enter it before continuing.",
+      required: "Nid ydych wedi nodi llinell gyntaf cyfeiriad cwmni'r cyfreithiwr. Nodwch ef cyn parhau.",
     },
     applicant2SolicitorAddressTown: {
-      required: 'You have not entered solicitor town. Enter it before continuing.',
+      required: 'Nid ydych wedi nodi tref y cyfreithiwr. Nodwch ef cyn parhau.',
     },
     applicant2SolicitorAddressPostcode: {
-      required: 'You have not entered solicitor postcode. Enter it before continuing.',
+      required: 'Nid ydych wedi nodi cod post y cyfreithiwr. Nodwch ef cyn parhau.',
     },
     applicant2SolicitorAddressCountry: {
-      required: 'You have not entered solicitor country. Enter it before continuing.',
+      required: 'Nid ydych wedi nodi gwlad y cyfreithiwr. Nodwch ef cyn parhau.',
     },
   },
 });
