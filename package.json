@@ -199,7 +199,10 @@
     "node-gyp@npm:latest": "13.1.0",
     "tar@npm:^7.4.3": "^8.0.4",
     "tar@npm:^7.5.7": "^8.0.4",
-    "@parcel/watcher@npm:^2.4.1": "^2.6.0"
+    "@parcel/watcher@npm:^2.4.1": "^2.6.0",
+    "cls-hooked/semver": "5.7.3",
+    "async-listener/semver": "5.7.3",
+    "semver": "7.8.6"
   },
   "packageManager": "yarn@4.18.0"
 }
