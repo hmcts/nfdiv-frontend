@@ -1,6 +1,5 @@
 {% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
 {% from "govuk/components/footer/macro.njk" import govukFooter %}
-{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 
 {% extends "govuk/template.njk" %}
 
@@ -51,7 +50,7 @@
 {% endblock %}
 
 {% block pageTitle %}
-  {{ title }} - {{ serviceName }} - {{ govUk }}
+  {% if sessionErrors and sessionErrors | length %}{{ pageTitleError }} {% endif %}{{ title }} - {{ serviceName }} - {{ govUk }}
 {% endblock %}
 
 {% set bannerHtml %}
@@ -65,10 +64,6 @@
       text: phase
     },
     html: bannerHtml
-  }) }}
-  {{ govukNotificationBanner({
-      titleText: bannerTitle,
-      text: notificationBanner
   }) }}
   {% block backLink %}
     <a href="#" class="govuk-back-link">{{ back }}</a>

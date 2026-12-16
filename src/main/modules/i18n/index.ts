@@ -19,6 +19,9 @@ export class LanguageToggle {
         const requestedLanguage = req.query['lng'] as SupportedLanguages;
         if (LanguageToggle.supportedLanguages.includes(requestedLanguage)) {
           req.session['lang'] = requestedLanguage;
+          delete req.query['lng'];
+          req.session.save(() => res.redirect(req.path));
+          return;
         } else {
           // Browsers default language
           const negotiator = new Negotiator(req);
