@@ -20,6 +20,16 @@ Feature: Respondent
 
     Given I select "I have read the application for divorce"
     When I click "Continue"
+    Then the page URL should be "/respondent/confirm-contact-details"
+    And the page should include "Review your contact details"
+    Given I select "Yes, these details are up to date"
+
+    When I click "Continue"
+    Then the page URL should be "/respondent/address-private"
+    And the page should include "Do you need your contact details kept private"
+    Given I select "I do not need my contact details kept private"
+
+    When I click "Continue"
     Then the page URL should be "/respondent/how-do-you-want-to-respond"
     And the page should include "How do you want to respond to the application?"
     Given I select "Continue without disputing the divorce"
@@ -66,6 +76,16 @@ Feature: Respondent
     And the page should include "Review the divorce application"
 
     Given I select "I have read the application for divorce"
+    When I click "Continue"
+    Then the page URL should be "/respondent/confirm-contact-details"
+    And the page should include "Review your contact details"
+    Given I select "Yes, these details are up to date"
+
+    When I click "Continue"
+    Then the page URL should be "/respondent/address-private"
+    And the page should include "Do you need your contact details kept private"
+    Given I select "I do not need my contact details kept private"
+
     When I click "Continue"
     Then the page URL should be "/respondent/how-do-you-want-to-respond"
     And the page should include "How do you want to respond to the application?"
@@ -145,6 +165,16 @@ Feature: Respondent
     Then the page URL should be "/respondent/review-the-application"
     And the page should include "Review the divorce application"
     Given I select "I have read the application for divorce"
+
+    When I click "Continue"
+    Then the page URL should be "/respondent/confirm-contact-details"
+    And the page should include "Review your contact details"
+    Given I select "Yes, these details are up to date"
+
+    When I click "Continue"
+    Then the page URL should be "/respondent/address-private"
+    And the page should include "Do you need your contact details kept private"
+    Given I select "I do not need my contact details kept private"
 
     When I click "Continue"
     Then the page URL should be "/respondent/how-do-you-want-to-respond"
