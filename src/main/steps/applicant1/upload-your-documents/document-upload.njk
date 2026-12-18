@@ -29,7 +29,7 @@
   {{ uploadContentScript | safe }}
 </script>
 
-<div id="uploadGroup" tabindex="0" class="uploadGroup">
+<div id="uploadGroup" tabindex="-1" class="uploadGroup">
   <h2 class="govuk-heading-s">{{ uploadFiles }}</h2>
   <p class="govuk-body govuk-section-break govuk-section-break--visible govuk-!-padding-bottom-3{% if uploadedDocsFilenames|length %} hidden{% endif %}" id="noFilesUploaded">{{ noFilesUploaded }}</p>
   <ul id="filesUploaded" class="govuk-list">
