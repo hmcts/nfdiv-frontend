@@ -352,6 +352,8 @@ export const form: FormContent = {
   fields: {
     applicant1IConfirmPrayer: {
       type: 'checkboxes',
+      label: l => l.confirmPrayer,
+      labelHidden: true,
       labelSize: 'm',
       values: [
         {
@@ -365,6 +367,7 @@ export const form: FormContent = {
     },
     applicant1StatementOfTruth: {
       type: 'checkboxes',
+      label: l => l.confirmApplicationIsTrue,
       labelHidden: true,
       values: [
         {

@@ -205,6 +205,8 @@ export const form: FormContent = {
     return {
       connections: {
         type: 'checkboxes',
+        label: l => l.disputesAboutJurisdiction,
+        labelHidden: true,
         labelSize: 'm',
         values: checkboxes,
       },

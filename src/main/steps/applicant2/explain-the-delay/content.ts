@@ -26,6 +26,8 @@ export const form: FormContent = {
     },
     applicant2FinalOrderStatementOfTruth: {
       type: 'checkboxes',
+      label: l => l.finalOrderStatementOfTruth,
+      labelHidden: true,
       values: [
         {
           name: 'applicant2FinalOrderStatementOfTruth',

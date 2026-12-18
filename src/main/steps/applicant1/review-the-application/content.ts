@@ -284,6 +284,7 @@ export const form: FormContent = {
   fields: {
     confirmReadPetition: {
       type: 'checkboxes',
+      label: l => l.confirmReadPetition,
       labelHidden: true,
       values: [
         {

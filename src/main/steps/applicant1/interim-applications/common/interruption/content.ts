@@ -37,6 +37,8 @@ export const form: FormContent = {
   fields: {
     applicant1InterimAppsIUnderstand: {
       type: 'checkboxes',
+      label: l => l.iUnderstand,
+      labelHidden: true,
       values: [
         {
           name: 'applicant1InterimAppsIUnderstand',
