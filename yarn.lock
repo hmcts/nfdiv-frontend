@@ -13247,7 +13247,7 @@ __metadata:
     allure-commandline: "npm:2.43.0"
     applicationinsights: "npm:2.9.8"
     autobind-decorator: "npm:2.4.0"
-    axios: "npm:1.20.0"
+    axios: "npm:1.21.0"
     axios-debug-log: "npm:1.0.0"
     codeceptjs: "npm:3.7.9"
     config: "npm:4.4.1"
