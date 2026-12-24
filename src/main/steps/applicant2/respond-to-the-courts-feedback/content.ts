@@ -32,7 +32,9 @@ export const form: FormContent = {
     app2RfiDraftResponseDetails: {
       type: 'textarea',
       classes: 'govuk-input--width-40',
-      label: l => l.responseLabel,
+      label: l => l.responseHeading,
+      labelHidden: true,
+      hint: l => `<span class="govuk-body">${l.responseLabel}</span>`,
       validator: (value, formData) => {
         const hasUploadedFiles =
           (formData.app2RfiDraftResponseUploadedFiles as unknown as string[])?.length &&
