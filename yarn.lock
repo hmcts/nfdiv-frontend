@@ -13317,7 +13317,7 @@ __metadata:
     sonar-scanner: "npm:3.1.0"
     striptags: "npm:3.2.0"
     style-loader: "npm:4.0.0"
-    tar: "npm:^8.0.4"
+    tar: "npm:^8.1.6"
     toobusy-js: "npm:0.5.1"
     ts-jest: "npm:29.4.15"
     ts-loader: "npm:9.6.2"
@@ -16424,6 +16424,13 @@ __metadata:
   version: 8.0.4
   resolution: "tar@npm:8.0.4"
   checksum: 10/3e523b78ec658ae83259d11be6bc72e2c8749eddfc755fccfae3aaff5a51cab7f4fd8c617f4ed385cf20a65e0c95e70906d7c7ada707bbd16fe7516c855e1056
+  languageName: node
+  linkType: hard
+
+"tar@npm:^8.1.6":
+  version: 8.1.6
+  resolution: "tar@npm:8.1.6"
+  checksum: 10/0d34bab6e5fa1aa7f3191362251fbda88fa36bf2317754922ba12e66bfe51352ec81c84af8a04cdcecb7ccb8504d6b96284442c132e35bd6c58b1921d43a2e1f
   languageName: node
   linkType: hard
 
