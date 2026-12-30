@@ -25,6 +25,12 @@ const en = ({ partner }: CommonContent) => ({
     },
     applicant1SearchGovRecordsPartnerDateOfBirth: {
       required: 'You have not entered a date. Enter a date to continue.',
+      year: "You have not entered the year. Enter the year of your partner's date of birth",
+      month: "You have not entered the month. Enter the month of your partner's date of birth",
+      day: "You have not entered the day. Enter the day of your partner's date of birth",
+      dayMonth: "You have not entered the day and month. Enter the day and month of your partner's date of birth",
+      dayYear: "You have not entered the day and year. Enter the day and year of your partner's date of birth",
+      monthYear: "You have not entered the month and year. Enter the month and year of your partner's date of birth",
       invalidDate: 'You have entered an invalid date. Enter the date using the following format: 31 3 2002.',
       invalidYear: 'You have entered an invalid date. Enter the date using the following format: 31 3 2002.',
       invalidDateInFuture:
@@ -52,6 +58,12 @@ const cy: typeof en = ({ partner }: CommonContent) => ({
     },
     applicant1SearchGovRecordsPartnerDateOfBirth: {
       required: 'Nid ydych wedi nodi dyddiad. Nodwch ddyddiad i barhau.',
+      year: "You have not entered the year. Enter the year of your partner's date of birth",
+      month: "You have not entered the month. Enter the month of your partner's date of birth",
+      day: "You have not entered the day. Enter the day of your partner's date of birth",
+      dayMonth: "You have not entered the day and month. Enter the day and month of your partner's date of birth",
+      dayYear: "You have not entered the day and year. Enter the day and year of your partner's date of birth",
+      monthYear: "You have not entered the month and year. Enter the month and year of your partner's date of birth",
       invalidDate: 'Rydych wedi rhoi dyddiad annilys. Rhowch ddyddiad gan ddefnyddio’r fformat canlynol: 31 3 2002.',
       invalidYear: 'Rydych wedi rhoi dyddiad annilys. Rhowch ddyddiad gan ddefnyddio’r fformat canlynol: 31 3 2002.',
       invalidDateInFuture:

@@ -4,6 +4,7 @@ import { YesOrNo } from '../case/definition';
 import { AnyObject } from '../controller/PostController';
 
 import { setupCheckboxParser } from './parser';
+import { MISSING_DATE_PARTS } from './validation';
 
 const WHITELISTED_FIELDS = [
   'applicant1ConfirmReceipt',
@@ -68,7 +69,12 @@ export class Form {
 
     const focusId = isNestedInput ? (field.values?.[0]?.errorId ?? field.values?.[0]?.id ?? parentId) : parentId;
 
-    const errors: FormError[] = errorType ? [{ errorType, propertyName: id, focusId }] : [];
+    const missingDateParts =
+      (field as FormOptions).type === 'date' ? MISSING_DATE_PARTS[errorType as string]?.[0] : undefined;
+
+    const errors: FormError[] = errorType
+      ? [{ errorType, propertyName: id, focusId: missingDateParts ? `${field.id ?? id}-${missingDateParts}` : focusId }]
+      : [];
 
     errors.push(...this.validateGlobalInputRules(body, id, field as FormInput));
 

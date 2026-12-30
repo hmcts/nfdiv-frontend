@@ -25,6 +25,12 @@ const en = ({ partner }: CommonContent) => ({
     },
     applicant1DispenseLastLivedTogetherDate: {
       required: 'Enter the date you last lived together',
+      year: 'You have not entered the year. Enter the year you last lived together.',
+      month: 'You have not entered the month. Enter the month you last lived together.',
+      day: 'You have not entered the day. Enter the day you last lived together.',
+      dayMonth: 'You have not entered the day and month. Enter the day and month you last lived together.',
+      dayYear: 'You have not entered the day and year. Enter the day and year you last lived together.',
+      monthYear: 'You have not entered the month and year. Enter the month and year you last lived together.',
       invalidDate: 'You have entered an invalid date. Enter the date using the following format: 31 3 2002.',
       invalidYear: 'You have entered the year in an invalid format. Enter the whole year, for example 2002.',
       invalidDateInFuture:
@@ -49,6 +55,12 @@ const cy = ({ partner }: CommonContent) => ({
     },
     applicant1DispenseLastLivedTogetherDate: {
       required: 'Rhowch y dyddiad yr oeddech yn byw gyda’ch gilydd ddiwethaf',
+      year: 'You have not entered the year. Enter the year you last lived together.',
+      month: 'You have not entered the month. Enter the month you last lived together.',
+      day: 'You have not entered the day. Enter the day you last lived together.',
+      dayMonth: 'You have not entered the day and month. Enter the day and month you last lived together.',
+      dayYear: 'You have not entered the day and year. Enter the day and year you last lived together.',
+      monthYear: 'You have not entered the month and year. Enter the month and year you last lived together.',
       invalidDate: 'Rydych wedi rhoi dyddiad annilys. Rhowch ddyddiad gan ddefnyddio’r fformat canlynol: 31 3 2002.',
       invalidYear:
         'Rydych wedi rhoi’r flwyddyn gan ddefnyddio fformat annilys. Rhowch y flwyddyn yn llawn, er enghraifft 2002.',

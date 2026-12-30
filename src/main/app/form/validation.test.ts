@@ -56,6 +56,22 @@ describe('Validation', () => {
     });
   });
 
+  describe('isDateFieldEmpty()', () => {
+    it.each([
+      [{ day: '', month: '', year: '' }, 'required'],
+      [undefined, 'required'],
+      [{ day: '', month: '1', year: '2000' }, 'day'],
+      [{ day: '1', month: '', year: '2000' }, 'month'],
+      [{ day: '1', month: '1', year: '' }, 'year'],
+      [{ day: '', month: '', year: '2000' }, 'dayMonth'],
+      [{ day: '', month: '1', year: '' }, 'dayYear'],
+      [{ day: '1', month: '', year: '' }, 'monthYear'],
+      [{ day: '1', month: '1', year: '2000' }, undefined],
+    ])('returns the missing parts of %o', (date, expected) => {
+      expect(areDateFieldsFilledIn(date)).toBe(expected);
+    });
+  });
+
   describe('hasValueChanged()', () => {
     test('Should handle null values', async () => {
       const hasChanged = hasValueChanged(1, null);

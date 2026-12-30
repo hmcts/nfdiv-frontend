@@ -19,6 +19,12 @@ const en = ({ partner }: CommonContent) => ({
   errors: {
     applicant1DispensePartnerLastSeenOrHeardOfDate: {
       required: `Enter the date your ${partner} was last seen or heard of.`,
+      year: `You have not entered the year. Enter the year your ${partner} was last seen or heard of.`,
+      month: `You have not entered the month. Enter the month your ${partner} was last seen or heard of.`,
+      day: `You have not entered the day. Enter the day your ${partner} was last seen or heard of.`,
+      dayMonth: `You have not entered the day and month. Enter the day and month your ${partner} was last seen or heard of.`,
+      dayYear: `You have not entered the day and year. Enter the day and year your ${partner} was last seen or heard of.`,
+      monthYear: `You have not entered the month and year. Enter the month and year your ${partner} was last seen or heard of.`,
       invalidDate: 'You have entered an invalid date. Enter the date using the following format: 31 3 2002.',
       invalidYear: 'You have entered the year in an invalid format. Enter the whole year, for example 2002.',
       invalidDateInFuture:
@@ -39,6 +45,12 @@ const cy = ({ partner }: CommonContent) => ({
   errors: {
     applicant1DispensePartnerLastSeenOrHeardOfDate: {
       required: `Rhowch y dyddiad y gwelwyd neu y clywyd am eich ${partner} ddiwethaf.`,
+      year: `You have not entered the year. Enter the year your ${partner} was last seen or heard of.`,
+      month: `You have not entered the month. Enter the month your ${partner} was last seen or heard of.`,
+      day: `You have not entered the day. Enter the day your ${partner} was last seen or heard of.`,
+      dayMonth: `You have not entered the day and month. Enter the day and month your ${partner} was last seen or heard of.`,
+      dayYear: `You have not entered the day and year. Enter the day and year your ${partner} was last seen or heard of.`,
+      monthYear: `You have not entered the month and year. Enter the month and year your ${partner} was last seen or heard of.`,
       invalidDate: 'Rydych wedi rhoi dyddiad annilys. Rhowch ddyddiad gan ddefnyddio’r fformat canlynol: 31 3 2002.',
       invalidYear:
         'Rydych wedi rhoi’r flwyddyn gan ddefnyddio fformat annilys. Rhowch y flwyddyn yn llawn, er enghraifft 2002.',
