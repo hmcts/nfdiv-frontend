@@ -37,13 +37,11 @@ export const form: FormContent = {
     },
     applicant2PhoneNumber: {
       type: 'tel',
-      label: l => l.byPhone,
-      labelAttributes: {
-        for: '',
-      },
+      label: () => '',
       hint: l =>
-        `<p class="govuk-body">${l.byPhoneLine1}</p>
-        <label class="govuk-label govuk-!-font-weight-bold" for="applicant2PhoneNumber">${l.applicantPhoneNumber}</label>`,
+        `<h2 class="govuk-heading-m">${l.byPhone}</h2>
+        <p class="govuk-body">${l.byPhoneLine1}</p>
+        <label class="govuk-label govuk-!-font-weight-bold" for="applicant1PhoneNumber">${l.applicantPhoneNumber}</label>`,
       classes: 'govuk-input govuk-input--width-20',
       validator: isPhoneNoValid,
     },

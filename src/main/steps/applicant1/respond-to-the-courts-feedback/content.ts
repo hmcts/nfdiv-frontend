@@ -3,6 +3,7 @@ import { isEmpty, isObject } from 'lodash';
 import { Checkbox } from '../../../app/case/case';
 import { getFilename } from '../../../app/case/formatter/uploaded-files';
 import { TranslationFn } from '../../../app/controller/GetController';
+import { UPPY_FILE_INPUT_BUTTON_ID } from '../../../app/document/DocumentManagementConstants';
 import { FormContent, FormFieldsFn } from '../../../app/form/Form';
 import { generateContent as uploadDocumentGenerateContent } from '../../applicant1/upload-your-documents/content';
 
@@ -126,8 +127,9 @@ export const form: FormContent = {
     app1RfiDraftResponseDetails: {
       type: 'textarea',
       classes: 'govuk-input--width-40',
-      label: l => l.responseLabel,
-      errorId: 'choose-file',
+      labelHidden: true,
+      label: l => l.responseHeading,
+      hint: l => `<span class="govuk-body">${l.responseLabel}</span>`,
       validator: (value, formData) => {
         const hasUploadedFiles =
           (formData.app1RfiDraftResponseUploadedFiles as unknown as string[])?.length &&
@@ -143,17 +145,16 @@ export const form: FormContent = {
       type: 'hidden',
       label: l => l.uploadFiles,
       labelHidden: true,
-      errorId: 'choose-file',
+      errorId: UPPY_FILE_INPUT_BUTTON_ID,
       value:
         (isObject(userCase.app1RfiDraftResponseUploadedFiles)
           ? JSON.stringify(userCase.app1RfiDraftResponseUploadedFiles)
           : userCase.app1RfiDraftResponseUploadedFiles) || '[]',
       parser: data => JSON.parse((data as Record<string, string>).app1RfiDraftResponseUploadedFiles || '[]'),
       validator: (value, formData) => {
-        const hasEnteredDetails = !isEmpty(formData.app1RfiDraftResponseDetails);
         const hasUploadedFiles = (value as string[])?.length && (value as string) !== '[]';
         const selectedCannotUploadDocuments = !!formData.app1RfiDraftResponseCannotUploadDocs?.length;
-        if (!hasEnteredDetails && !hasUploadedFiles && !selectedCannotUploadDocuments) {
+        if (!hasUploadedFiles && !selectedCannotUploadDocuments) {
           return 'notUploaded';
         }
       },
@@ -162,14 +163,12 @@ export const form: FormContent = {
       type: 'checkboxes',
       label: l => l.havingTroubleUploading,
       labelHidden: true,
-      errorId: 'choose-file',
       validator: (value, formData) => {
-        const hasEnteredDetails = !isEmpty(formData.app1RfiDraftResponseDetails);
         const hasUploadedFiles =
           (formData.app1RfiDraftResponseUploadedFiles as unknown as string[])?.length &&
           (formData.app1RfiDraftResponseUploadedFiles as unknown as string) !== '[]';
         const selectedCannotUploadDocuments = !!formData.app1RfiDraftResponseCannotUploadDocs?.length;
-        if (!hasEnteredDetails && !hasUploadedFiles && !selectedCannotUploadDocuments) {
+        if (!hasUploadedFiles && !selectedCannotUploadDocuments) {
           return 'notUploaded';
         }
       },
