@@ -12,6 +12,12 @@ const en = ({ isDivorce }) => ({
   errors: {
     relationshipDate: {
       required: 'You have not entered a date. Enter a date to continue.',
+      year: 'You have not entered the year. Enter the year you got married.',
+      month: 'You have not entered the month. Enter the month you got married.',
+      day: 'You have not entered the day. Enter the day you got married.',
+      dayMonth: 'You have not entered the day and month. Enter the day and month you got married.',
+      dayYear: 'You have not entered the day and year. Enter the day and year you got married.',
+      monthYear: 'You have not entered the month and year. Enter the month and year you got married.',
       invalidDate: 'You have entered an invalid date. Enter the date using the following format: 31 3 2002.',
       invalidYear: 'You have entered the year in an invalid format. Enter the whole year, for example 2002.',
       invalidDateInFuture:
@@ -28,6 +34,12 @@ const cy: typeof en = ({ isDivorce }) => ({
   errors: {
     relationshipDate: {
       required: 'Nid ydych wedi nodi dyddiad. Nodwch ddyddiad i barhau.',
+      year: "Nid ydych wedi nodi'r flwyddyn. Nodwch y flwyddyn i barhau.",
+      month: "Nid ydych wedi nodi'r mis. Nodwch y mis i barhau.",
+      day: "Nid ydych wedi nodi'r diwrnod. Nodwch y diwrnod i barhau.",
+      dayMonth: "Nid ydych wedi nodi'r diwrnod a'r mis. Nodwch y diwrnod a'r mis i barhau.",
+      dayYear: "Nid ydych wedi nodi'r diwrnod a'r flwyddyn. Nodwch y diwrnod a'r flwyddyn i barhau.",
+      monthYear: "Nid ydych wedi nodi'r mis a'r flwyddyn. Nodwch y mis a'r flwyddyn i barhau.",
       invalidDate: 'Rydych chi wedi rhoi nod annilys. Nodwch y dyddiad gan ddefnyddio rhifau.',
       invalidYear: 'Rydych chi wedi rhoi nod annilys. Nodwch y dyddiad gan ddefnyddio rhifau.',
       invalidDateInFuture:

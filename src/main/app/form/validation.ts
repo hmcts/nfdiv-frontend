@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { validate as isValidEmail } from 'email-validator';
+import camelCase from 'lodash/camelCase';
 import isEqual from 'lodash/isEqual';
 
 import { Case, CaseDate } from '../case/case';
@@ -16,6 +17,15 @@ export type NumberValidator = (
 export type DateValidator = (value: CaseDate | undefined) => void | string;
 export type EmailValidator = (value: string | undefined, emailToCompare: string | undefined) => void | string;
 export type ValueChangedValidator<T> = (value: T | undefined, previousValue: T | undefined) => void | string;
+
+export const MISSING_DATE_PARTS: Record<string, string[]> = {
+  day: ['day'],
+  month: ['month'],
+  year: ['year'],
+  dayMonth: ['day', 'month'],
+  dayYear: ['day', 'year'],
+  monthYear: ['month', 'year'],
+};
 
 export const isFieldFilledIn: Validator = value => {
   if (!value || (value as string).trim?.().length === 0) {
@@ -49,14 +59,13 @@ export const atLeastOneFieldIsChecked: Validator = fields => {
 };
 
 export const areDateFieldsFilledIn: DateValidator = fields => {
-  if (typeof fields !== 'object' || Object.keys(fields).length !== 3) {
+  const missingDateParts = (['day', 'month', 'year'] as const).filter(part => !fields?.[part]);
+
+  if (missingDateParts.length === 3) {
     return 'required';
   }
-
-  for (const field in fields) {
-    if (!fields[field]) {
-      return 'required';
-    }
+  if (missingDateParts.length) {
+    return camelCase(missingDateParts.join(' '));
   }
 };
 

@@ -5,6 +5,7 @@ import nunjucks from 'nunjucks';
 
 import { DivorceOrDissolution } from '../../app/case/definition';
 import { FormInput } from '../../app/form/Form';
+import { MISSING_DATE_PARTS } from '../../app/form/validation';
 
 const config = require('config');
 
@@ -35,6 +36,17 @@ export class Nunjucks {
       }
 
       return { text: errors[fieldName][fieldError.errorType] };
+    });
+
+    env.addGlobal('validateDateInput', function (items: FormInput[], fieldName: string): FormInput[] {
+      const fieldError = this.ctx.sessionErrors?.find(error => error.propertyName === fieldName);
+      const missingDateParts = MISSING_DATE_PARTS[fieldError?.errorType] ?? [];
+
+      return items.map(item =>
+        missingDateParts.includes(item.name as string)
+          ? { ...item, classes: `${item.classes} govuk-input--error` }
+          : item
+      );
     });
 
     env.addGlobal('formItems', function (items: FormInput[], userAnswer: string | Record<string, string>) {
