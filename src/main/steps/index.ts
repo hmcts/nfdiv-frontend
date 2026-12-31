@@ -112,6 +112,24 @@ export const isConditionalOrderReadyToSubmit = (data: Partial<CaseWithId>, isApp
 
 export const getNextStepUrl = (req: AppRequest, data: Partial<CaseWithId>): string => {
   const { path, queryString } = getPathAndQueryString(req);
+
+  if (new URLSearchParams(queryString).has('checkAnswersBackLink')) {
+    const incompleteStepUrl = getNextIncompleteStepUrl(req);
+    const [incompletePath, query] = incompleteStepUrl.split('?');
+
+    const inJurisdictionSection = path === CHECK_JURISDICTION || jurisdictionUrls.some(url => url === path);
+
+    if (!(incompletePath === CHECK_JURISDICTION && inJurisdictionSection)) {
+      if (incompletePath === CHECK_ANSWERS_URL) {
+        const params = new URLSearchParams(query);
+        params.delete('checkAnswersBackLink');
+        return params.toString() ? `${incompletePath}?${params}` : incompletePath;
+      }
+
+      return incompleteStepUrl;
+    }
+  }
+
   const nextStep = allSequences.reduce((list, sequence) => list.concat(...sequence), []).find(s => s.url === path);
   const nextStepUrl = nextStep ? nextStep.getNextStep(data) : CHECK_ANSWERS_URL;
   const url = [APPLICANT_2 + HOME_URL, RESPONDENT + HOME_URL].includes(nextStepUrl) ? HOME_URL : nextStepUrl;

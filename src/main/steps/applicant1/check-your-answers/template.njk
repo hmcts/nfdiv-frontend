@@ -34,7 +34,7 @@
           actions: {
             items: [
               {
-                href: applicant2Url + stepLinks[section][line],
+                href: applicant2Url + stepLinks[section][line] + '?checkAnswersBackLink=true',
                 text: change,
                 visuallyHiddenText: (sectionTitles[section] + ' ' + (stepQuestions[section][line] | lower)) if (stepQuestions[section][line] == 'By email' or stepQuestions[section][line] == 'Trwy e-bost') else stepQuestions[section][line]
               }
