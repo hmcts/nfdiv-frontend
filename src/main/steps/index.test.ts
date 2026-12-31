@@ -12,6 +12,7 @@ import { respondentSequence } from './respondentSequence';
 import {
   APPLICANT_2,
   CHECK_ANSWERS_URL,
+  CHECK_JURISDICTION,
   CONFIRM_JOINT_APPLICATION,
   CONTINUE_WITH_YOUR_APPLICATION,
   DEEMED_INTERRUPTION,
@@ -19,11 +20,13 @@ import {
   HAS_RELATIONSHIP_BROKEN_URL,
   HOME_URL,
   HUB_PAGE,
+  IN_THE_UK,
   RELATIONSHIP_NOT_BROKEN_URL,
   RESPONDENT,
   REVIEW_THE_APPLICATION,
   UPLOAD_EVIDENCE_DEEMED,
   UPLOAD_YOUR_DOCUMENTS,
+  WHERE_YOUR_LIVES_ARE_BASED_URL,
   YOUR_DETAILS_URL,
 } from './urls';
 
@@ -360,6 +363,42 @@ describe('Steps', () => {
       const dummySequence = [];
       const result = getFirstErroredStep(mockReq, dummySequence);
       expect(result).toEqual(undefined);
+    });
+  });
+
+  describe('getNextStepUrl() when changing an answer from check your answers', () => {
+    const queryParam = 'checkAnswersBackLink=true';
+    const answered = { ...completeCase, state: State.Draft };
+    const missingJurisdiction = { ...answered, applicant1LifeBasedInEnglandAndWales: undefined };
+
+    const nextUrl = (originalUrl: string, userCase: Record<string, unknown>) => {
+      const req = mockRequest({ userCase });
+      req.originalUrl = originalUrl;
+      return getNextStepUrl(req, req.session.userCase);
+    };
+
+    it('returns to check your answers and removes the flag', () => {
+      expect(nextUrl(`${YOUR_DETAILS_URL}?${queryParam}`, answered)).toBe(CHECK_ANSWERS_URL);
+    });
+
+    it('keeps other query parameters', () => {
+      expect(nextUrl(`${YOUR_DETAILS_URL}?${queryParam}&lng=cy`, answered)).toBe(`${CHECK_ANSWERS_URL}?lng=cy`);
+    });
+
+    it('goes to an unanswered page and keeps the flag', () => {
+      expect(nextUrl(`${IN_THE_UK}?${queryParam}`, { state: State.Draft })).toBe(`${YOUR_DETAILS_URL}?${queryParam}`);
+    });
+
+    it('goes to the jurisdiction start page from outside that section', () => {
+      expect(nextUrl(`${YOUR_DETAILS_URL}?${queryParam}`, missingJurisdiction)).toBe(
+        `${CHECK_JURISDICTION}?${queryParam}`
+      );
+    });
+
+    it('does not reload the jurisdiction start page', () => {
+      expect(nextUrl(`${CHECK_JURISDICTION}?${queryParam}`, missingJurisdiction)).toBe(
+        `${WHERE_YOUR_LIVES_ARE_BASED_URL}?${queryParam}`
+      );
     });
   });
 });
